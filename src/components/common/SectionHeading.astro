@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  align?: "left" | "center";
+  class?: string;
+}
+
+const { eyebrow, title, description, align = "left", class: className } = Astro.props;
+
+const alignments = {
+  left: "items-start text-left",
+  center: "items-center text-center",
+};
+---
+
+<header class:list={["mb-10 flex flex-col gap-4 md:mb-14", alignments[align], className]}>
+  {eyebrow && <p class="text-eyebrow">{eyebrow}</p>}
+
+  <h2 class="text-section-title text-balance">{title}</h2>
+
+  {description && <p class="text-lead max-w-2xl">{description}</p>}
+</header>

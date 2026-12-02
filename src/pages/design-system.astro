@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@/components/common/Container.astro";
+import Section from "@/components/common/Section.astro";
+import SectionHeading from "@/components/common/SectionHeading.astro";
 
 const colors = [
   { name: "Background", value: "#09090b" },
@@ -200,5 +203,34 @@ const technologies = [
         </div>
       </div>
     </section>
+
+    <Section
+      id="layout-components"
+      spacing="compact"
+      background="surface"
+      container={false}
+      class="rounded-card border border-border"
+    >
+      <Container>
+        <SectionHeading
+          eyebrow="06 — Layout Components"
+          title="Reusable architecture."
+          description="Testing our common layout components."
+        />
+
+        <div class="grid gap-4 md:grid-cols-3">
+          {["Container", "Section", "SectionHeading"].map((component) => (
+            <article
+              class="rounded-card border border-border
+                     bg-card p-6"
+            >
+              <h3 class="text-card-title">{component}</h3>
+
+              <p class="mt-2 text-sm text-text-secondary">Reusable layout component.</p>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </Section>
   </main>
 </BaseLayout>

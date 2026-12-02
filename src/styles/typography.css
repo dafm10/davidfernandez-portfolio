@@ -58,11 +58,11 @@
 }
 
 /* SECTION LABLES */
-@utility teext-eyebrow {
+@utility text-eyebrow {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-primary-light);
+  color: var(--color-primary-light);
 }
