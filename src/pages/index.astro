@@ -1,16 +1,62 @@
 ---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+import { ArrowUpRight, Terminal } from "@lucide/astro";
+
+import { Icon } from "astro-icon/components";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <main class="mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center px-6 py-16 text-center">
+    <div class="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-card">
+      <Terminal class="text-primary-light" size={30} />
+    </div>
+
+    <div class="mb-6 flex items-center gap-2">
+      <span class="h-2 w-2 rounded-full bg-success"></span>
+
+      <span class="text-sm text-text-secondary">Available for remote opportunities</span>
+    </div>
+    <p class="mb-4 font-mono text-sm text-primary-light">Hello, I'm David Fernández</p>
+
+    <h1 class="max-w-4xl text-5xl leading-tight tracking-tight md:text-7xl">
+      Building digital experiences
+      <span class="text-primary-light"> that matter.</span>
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-text-secondary">
+      Full Stack Developer, eCommerce Specialist and IT Solutions Consultant
+    </p>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-2">
+      {["Astro", "React", "TypeScript", "Tailwind CSS"].map((technology) => (
+        <span class="rounded-lg border border-border bg-surface px-4 py-2 text-sm text-text-secondary">
+          {technology}
+        </span>
+      ))}
+    </div>
+
+    <div class="mt-10 flex items-center justify-center gap-5">
+      <a
+        href="https://github.com/dafm10"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Github"
+        class="text-text-secondary transition-colors hover:text-primary-light"
+      >
+        <Icon name="mdi:github" width={24} height={24} />
+      </a>
+      <a
+        href="https://www.linkedin.com/in/pfernandzm/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn"
+        class="text-text-secondary transition-colors hover:text-primary-light"
+      >
+        <Icon name="mdi:linkedin" width={24} height={24} />
+      </a>
+    </div>
+    <div class="mt-16 flex items-center gap-2 font-mono text-xs text-text-secondary">
+      davidfernandez.si <ArrowUpRight size={14} />
+    </div>
+  </main>
+</BaseLayout>

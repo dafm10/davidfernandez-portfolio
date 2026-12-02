@@ -1,0 +1,33 @@
+---
+import "@styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: "en" | "es";
+}
+
+const {
+  title = "David Fernández | Fullstck Developer",
+  description = "Fullstack Developer, eCommerce Specialist and IT Solutions Consultant.",
+  lang = "en",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#09090B" />
+
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- Permite insertar el contenido de cada página dentro de nuestro layout general -->
+    <slot />
+  </body>
+</html>
