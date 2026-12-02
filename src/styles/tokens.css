@@ -1,0 +1,74 @@
+@theme {
+  /* COLORS BACKGROUNDS */
+  --color-background: #09090b;
+  --color-surface: #111113;
+  --color-card: #18181b;
+  --color-card-hover: #202024;
+
+  /* COLORS BORDERS */
+  --color-border: #27272a;
+  --color-border-hover: #3f3f46;
+
+  /* COLORS TEXT */
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #8b8b95;
+
+  /* COLORS BRAND */
+  --color-primary: #3b82f6;
+  --color-primary-light: #60a5fa;
+  --color-primary-dark: #2563eb;
+  --color-primary-hover: #1d4ed8;
+
+  /* COLORS STATUS */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #38bdf8;
+
+  /* TYPOGRAPHY */
+  --font-sans: "Inter Variable", sans-serif;
+  --font-heading: "Space Grotesk Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  /* BORDER RADIUS */
+  --radius-button: 0.5rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  /* SHADOWS */
+  --shadow-card: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-glow: 0 0 30px rgb(59 130 246 / 0.12);
+
+  /* BREAKPOINTS */
+  --breakpoint-3xl: 120rem;
+}
+
+:root {
+  --layout-max-width: 80rem;
+  --layout-content-width: 48rem;
+
+  --layout-gutter: 1.5rem;
+  --section-spacing: 5rem;
+
+  --navbar-height: 4.5rem;
+
+  --transition-fast: 150ms;
+  --transition-normal: 250ms;
+  --transition-slow: 400ms;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --layout-gutter: 2rem;
+    --section-spacing: 6rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --layout-gutter: 4rem;
+    --section-spacing: 7.5rem;
+    --navbar-height: 5rem;
+  }
+}

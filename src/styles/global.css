@@ -4,55 +4,8 @@
 
 @import "tailwindcss";
 
-@theme {
-  /* COLORS */
-  --color-background: #09090b;
-  --color-surface: #111113;
-  --color-card: #18181b;
-  --color-border: #27272a;
-
-  --color-primary: #3b82f6;
-  --color-primary-light: #60a5fa;
-
-  --color-text-primary: #fafafa;
-  --color-text-secondary: #a1a1aa;
-
-  --color-success: #22c55e;
-
-  /* TYPOGRAPHY */
-  --font-sans: "Inter Variable", sans-serif;
-  --font-heading: "Space Grotesk Variable", sans-serif;
-  --font-mono: "JetBrains Mono Variable", sans-serif;
-
-  /* BORDER RADIUS */
-  --radius-card: 1rem;
-}
-
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    color-scheme: dark;
-  }
-
-  body {
-    @apply min-h-screen bg-background font-sans text-text-primary antialiased;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply font-heading font-semibold;
-  }
-
-  ::selection {
-    background-color: #3b82f6;
-    color: #ffffff;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
+@import "./tokens.css";
+@import "./base.css";
+@import "./typography.css";
+@import "./utilities.css";
+@import "./animations.css";

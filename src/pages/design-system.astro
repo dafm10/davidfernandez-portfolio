@@ -1,0 +1,204 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+const colors = [
+  { name: "Background", value: "#09090b" },
+  { name: "Surface", value: "#111113" },
+  { name: "Card", value: "#18181b" },
+  { name: "Border", value: "#27272a" },
+  { name: "Text Primary", value: "#fafafa" },
+  { name: "Text Secondary", value: "#a1a1aa" },
+  { name: "Primary", value: "#3b82f6" },
+  { name: "Primary Light", value: "#60a5fa" },
+  { name: "Success", value: "#22c55e" },
+  { name: "Warning", value: "#f59e0b" },
+  { name: "Error", value: "#ef4444" },
+];
+
+const technologies = [
+  "Astro",
+  "React",
+  "TypeScript",
+  "Tailwind CSS",
+  "Python",
+  "Django",
+  "PostgreSQL",
+  "Shopify",
+];
+---
+
+<BaseLayout title="Design System | David Fernández">
+  <main class="site-container section-spacing space-y-20">
+    <!-- Header -->
+
+    <header class="space-y-4">
+      <p class="text-eyebrow">DF. / Component Library</p>
+
+      <h1 class="text-display">
+        Design <span class="text-gradient">System.</span>
+      </h1>
+
+      <p class="text-lead">Visual foundations and reusable components for davidfernandez.si.</p>
+
+      <div class="flex items-center gap-2">
+        <span class="animate-status-pulse size-2 rounded-full bg-success"></span>
+
+        <span class="font-mono text-xs text-text-secondary">Version 1.0 — Dark Premium</span>
+      </div>
+    </header>
+
+    <!-- Colors -->
+
+    <section class="space-y-6">
+      <p class="text-eyebrow">01 — Foundations</p>
+
+      <h2 class="text-section-title">Color palette.</h2>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {colors.map((color) => (
+          <article class="overflow-hidden rounded-card border border-border">
+            <div
+              class="h-24 border-b border-border"
+              style={`background-color: ${color.value}`}
+            ></div>
+
+            <div class="space-y-1 bg-surface p-4">
+              <h3 class="text-sm">{color.name}</h3>
+
+              <p class="font-mono text-xs text-text-secondary">{color.value.toUpperCase()}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Typography -->
+
+    <section class="space-y-8">
+      <p class="text-eyebrow">02 — Typography</p>
+
+      <h2 class="text-section-title">Typography scale.</h2>
+
+      <div class="space-y-8 rounded-card border border-border bg-surface p-8">
+        <div>
+          <p class="font-mono text-xs text-text-muted">DISPLAY</p>
+
+          <p class="text-display">Building with purpose.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs text-text-muted">SECTION TITLE</p>
+
+          <h3 class="text-section-title">Featured projects.</h3>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs text-text-muted">CARD TITLE</p>
+
+          <h3 class="text-card-title">Full Stack Development</h3>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs text-text-muted">LEAD TEXT</p>
+
+          <p class="text-lead">
+            Building scalable digital solutions that connect technology and business.
+          </p>
+        </div>
+
+        <div>
+          <p class="text-eyebrow">01 — Featured project</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buttons -->
+
+    <section class="space-y-6">
+      <p class="text-eyebrow">03 — Components</p>
+
+      <h2 class="text-section-title">Buttons.</h2>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          class="transition-default rounded-button
+                 bg-primary-dark px-6 py-3 text-sm
+                 font-medium text-white hover:bg-primary-hover"
+        >
+          Primary
+        </button>
+
+        <button
+          type="button"
+          class="transition-default rounded-button
+                 bg-card px-6 py-3 text-sm
+                 font-medium hover:bg-card-hover"
+        >
+          Secondary
+        </button>
+
+        <button
+          type="button"
+          class="transition-default rounded-button
+                 border border-border-hover px-6 py-3
+                 text-sm font-medium hover:border-primary"
+        >
+          Outline
+        </button>
+
+        <button
+          type="button"
+          class="transition-default rounded-button
+                 px-6 py-3 text-sm font-medium
+                 text-primary-light hover:bg-card"
+        >
+          Ghost
+        </button>
+      </div>
+    </section>
+
+    <!-- Tech badges -->
+
+    <section class="space-y-6">
+      <p class="text-eyebrow">04 — Technology</p>
+
+      <h2 class="text-section-title">Tech badges.</h2>
+
+      <div class="flex flex-wrap gap-3">
+        {technologies.map((technology) => (
+          <span
+            class="rounded-lg border border-border
+                     bg-card px-4 py-2 text-sm text-text-secondary"
+          >
+            {technology}
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- Visual effects -->
+
+    <section class="space-y-6">
+      <p class="text-eyebrow">05 — Visual effects</p>
+
+      <h2 class="text-section-title">Backgrounds.</h2>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div
+          class="bg-grid flex min-h-48 items-center
+                 justify-center rounded-card border border-border"
+        >
+          <p class="text-card-title">Grid background</p>
+        </div>
+
+        <div
+          class="bg-radial-glow flex min-h-48 items-center
+                 justify-center rounded-card border border-border"
+        >
+          <p class="text-card-title">Radial glow</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,18 +1,18 @@
 {
-    "editor.formatOnSave": true,
-    "editor.tabSize": 2,
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
 
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
 
-    "[astro]": {
-        "editor.defaultFormatter": "astro-build.astro-vscode",
-    },
+  "[astro]": {
+    "editor.defaultFormatter": "astro-build.astro-vscode"
+  },
 
-    "files.associations": {
-        "*.css": "tailwindcss"
-    },
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
 
-    "editor.quickSuggestions": {
-        "strings": "on"
-    }
+  "editor.quickSuggestions": {
+    "strings": "on"
+  }
 }

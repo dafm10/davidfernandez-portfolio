@@ -1,0 +1,52 @@
+/* MAIN LAYOUT CONTAINER */
+@utility site-container {
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/* MARROW CONTAINER FOR ARTICLES */
+@utility content-container {
+  width: 100%;
+  max-width: var(--layout-content-width);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/* SECTION SPACING */
+@utility section-spacing {
+  padding-block: var(--section-spacing);
+}
+
+/* GRADIENT TEXT */
+@utility text-gradient {
+  background-image: linear-gradient(135deg, #fafafa 0%, #60a5fa 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* GLASS EFFECT */
+@utility glass {
+  background-color: rgb(9 9 11 / 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* GRID BACKGROUND */
+@utility bg-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@utility bg-radial-glow {
+  background-image: radial-gradient(ellipse at center, rgb(59 130 246 / 0.12), transparent 70%);
+}
+
+/* BALANCED HEADINGS */
+@utility text-balance {
+  text-wrap: balance;
+}
