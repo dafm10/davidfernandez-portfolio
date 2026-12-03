@@ -1,0 +1,46 @@
+---
+import Button from "@components/ui/Button.astro";
+
+interface Props {
+  label: string;
+  variant?: "primary" | "secondary" | "outline" | "ghost";
+  size?: "sm" | "md" | "lg";
+  href?: string;
+  target?: "_blank" | "_self";
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  label,
+  variant = "ghost",
+  size = "md",
+  href,
+  target,
+  type = "button",
+  disabled = false,
+  class: className,
+} = Astro.props;
+
+const sizes = {
+  sm: "size-9",
+  md: "size-11",
+  lg: "size-12",
+};
+
+const classes = [sizes[size], "shrink-0 p-0!", className].filter(Boolean).join(" ");
+---
+
+<Button
+  variant={variant}
+  size={size}
+  href={href}
+  target={target}
+  type={type}
+  disabled={disabled}
+  aria-label={label}
+  class={classes}
+>
+  <slot />
+</Button>

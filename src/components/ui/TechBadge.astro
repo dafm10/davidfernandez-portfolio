@@ -1,0 +1,25 @@
+---
+import Badge from "@components/ui/Badge.astro";
+import { Icon } from "astro-icon/components";
+
+import { technologies, type TechnologyId } from "@data/technologies";
+
+interface Props {
+  technology: TechnologyId;
+  size?: "sm" | "md";
+  showIcon?: boolean;
+  class?: string;
+}
+
+const { technology, size = "md", showIcon = true, class: className } = Astro.props;
+
+const tech = technologies[technology];
+
+const iconSize = size === "sm" ? 14 : 16;
+---
+
+<Badge variant="default" rounded="default" size={size} class={className}>
+  {showIcon && <Icon name={tech.icon} width={iconSize} height={iconSize} aria-hidden="true" />}
+
+  {tech.name}
+</Badge>

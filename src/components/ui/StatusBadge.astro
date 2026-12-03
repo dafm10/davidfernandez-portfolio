@@ -1,0 +1,74 @@
+---
+import Badge from "@components/ui/Badge.astro";
+
+interface Props {
+  status:
+    "available" | "live" | "development" | "planned" | "completed" | "archived" | "unavailable";
+
+  label?: string;
+  size?: "sm" | "md";
+  pulse?: boolean;
+  class?: string;
+}
+
+const { status, label, size = "md", pulse = false, class: className } = Astro.props;
+
+const statuses = {
+  available: {
+    label: "Available for remote opportunities",
+    variant: "success",
+    dot: "bg-success",
+  },
+
+  live: {
+    label: "Live project",
+    variant: "success",
+    dot: "bg-success",
+  },
+
+  development: {
+    label: "In development",
+    variant: "warning",
+    dot: "bg-warning",
+  },
+
+  planned: {
+    label: "Planned",
+    variant: "primary",
+    dot: "bg-primary",
+  },
+
+  completed: {
+    label: "Completed",
+    variant: "success",
+    dot: "bg-success",
+  },
+
+  archived: {
+    label: "Archived",
+    variant: "default",
+    dot: "bg-text-muted",
+  },
+
+  unavailable: {
+    label: "Unavailable",
+    variant: "error",
+    dot: "bg-error",
+  },
+} as const;
+
+const currentStatus = statuses[status];
+---
+
+<Badge variant={currentStatus.variant} size={size} class={className}>
+  <span
+    aria-hidden="true"
+    class:list={[
+      "size-2 shrink-0 rounded-full",
+      currentStatus.dot,
+      pulse && status === "available" && "animate-status-pulse",
+    ]}
+  ></span>
+
+  {label ?? currentStatus.label}
+</Badge>

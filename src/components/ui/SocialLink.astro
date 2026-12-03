@@ -1,0 +1,52 @@
+---
+import IconButton from "@components/ui/IconButton.astro";
+import { Icon } from "astro-icon/components";
+import { Mail, Globe } from "@lucide/astro";
+
+interface Props {
+  platform: "github" | "linkedin" | "email" | "website";
+  href: string;
+  label?: string;
+  size?: "sm" | "md" | "lg";
+  class?: string;
+}
+
+const { platform, href, label, size = "md", class: className } = Astro.props;
+
+const labels = {
+  github: "Visit GitHub profile",
+  linkedin: "Visit LinkedIn profile",
+  email: "Send an email",
+  website: "Visit website",
+};
+
+const iconSizes = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+};
+
+const iconSize = iconSizes[size];
+---
+
+<IconButton
+  href={href}
+  label={label ?? labels[platform]}
+  variant="outline"
+  size={size}
+  target={platform === "email" ? "_self" : "_blank"}
+  class:list={undefined}
+  class={`text-text-secondary hover:text-primary-light ${className ?? ""}`}
+>
+  {platform === "github" && (
+    <Icon name="mdi:github" width={iconSize} height={iconSize} aria-hidden="true" />
+  )}
+
+  {platform === "linkedin" && (
+    <Icon name="mdi:linkedin" width={iconSize} height={iconSize} aria-hidden="true" />
+  )}
+
+  {platform === "email" && <Mail size={iconSize} aria-hidden="true" />}
+
+  {platform === "website" && <Globe size={iconSize} aria-hidden="true" />}
+</IconButton>

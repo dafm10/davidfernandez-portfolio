@@ -4,10 +4,17 @@ import Container from "@/components/common/Container.astro";
 import Section from "@/components/common/Section.astro";
 import SectionHeading from "@/components/common/SectionHeading.astro";
 import Button from "@/components/ui/Button.astro";
-import Badge from "@/components/ui/Bagde.astro";
+import Badge from "@/components/ui/Badge.astro";
 import Card from "@/components/ui/Card.astro";
+import IconButton from "@components/ui/IconButton.astro";
+import SocialLink from "@components/ui/SocialLink.astro";
+import TechBadge from "@components/ui/TechBadge.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
 
 import { ArrowUpRight, Download, Code, Layers, Sparkles, LayoutGrid } from "@lucide/astro";
+import { Mail, Menu } from "@lucide/astro";
+import { technologies as technologyCatalog, type TechnologyId } from "@data/technologies";
+import { siteConfig } from "@data/site";
 
 const colors = [
   { name: "Background", value: "#09090b" },
@@ -362,6 +369,174 @@ const technologies = [
 
           <Badge variant="primary">Featured</Badge>
         </Card>
+      </div>
+    </Section>
+
+    <!-- Icon Buttons -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="08 — UI Components"
+        title="Icon buttons."
+        description="Accessible icon-based actions and links."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Variants</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <IconButton label="Primary example" variant="primary">
+              <ArrowUpRight size={20} />
+            </IconButton>
+
+            <IconButton label="Secondary example" variant="secondary">
+              <Mail size={20} />
+            </IconButton>
+
+            <IconButton label="Outline example" variant="outline">
+              <Download size={20} />
+            </IconButton>
+
+            <IconButton label="Ghost example" variant="ghost">
+              <Menu size={20} />
+            </IconButton>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Sizes</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <IconButton label="Small example" variant="outline" size="sm">
+              <Mail size={16} />
+            </IconButton>
+
+            <IconButton label="Medium example" variant="outline" size="md">
+              <Mail size={20} />
+            </IconButton>
+
+            <IconButton label="Large example" variant="outline" size="lg">
+              <Mail size={24} />
+            </IconButton>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Disabled state</p>
+
+          <IconButton label="Disabled example" variant="outline" disabled>
+            <Mail size={20} />
+          </IconButton>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Social Links -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="09 — UI Components"
+        title="Social links."
+        description="Professional profiles and contact channels."
+      />
+
+      <div class="flex flex-wrap items-center gap-4">
+        <SocialLink platform="github" href={siteConfig.social.github} />
+
+        <SocialLink platform="linkedin" href={siteConfig.social.linkedin} />
+
+        <SocialLink platform="email" href={`mailto:${siteConfig.email}`} />
+
+        <SocialLink platform="website" href={siteConfig.url} />
+      </div>
+    </Section>
+
+    <!-- Technology Badges -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="10 — UI Components"
+        title="Technology badges."
+        description="Reusable technology labels with brand icons."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Technology catalog</p>
+
+          <div class="flex flex-wrap gap-3">
+            {(Object.keys(technologyCatalog) as TechnologyId[]).map((technology) => (
+              <TechBadge technology={technology} />
+            ))}
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Without icons</p>
+
+          <div class="flex flex-wrap gap-3">
+            <TechBadge technology="react" showIcon={false} />
+
+            <TechBadge technology="typescript" showIcon={false} />
+
+            <TechBadge technology="python" showIcon={false} />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Small size</p>
+
+          <div class="flex flex-wrap gap-3">
+            <TechBadge technology="astro" size="sm" />
+
+            <TechBadge technology="react" size="sm" />
+
+            <TechBadge technology="tailwind" size="sm" />
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Status Badges -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="11 — UI Components"
+        title="Status indicators."
+        description="Consistent visual indicators for availability and project lifecycle."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Professional availability</p>
+
+          <StatusBadge status="available" pulse />
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Project lifecycle</p>
+
+          <div class="flex flex-wrap gap-3">
+            <StatusBadge status="live" />
+
+            <StatusBadge status="development" />
+
+            <StatusBadge status="planned" />
+
+            <StatusBadge status="completed" />
+
+            <StatusBadge status="archived" />
+
+            <StatusBadge status="unavailable" />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Custom label</p>
+
+          <StatusBadge status="available" label="Disponible para trabajo remoto" />
+        </div>
       </div>
     </Section>
   </main>
