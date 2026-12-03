@@ -33,17 +33,6 @@
 | `pnpm outdated`       | Consultar actualizaciones disponibles               |
 | `pnpm update`         | Actualizar dependencias según los rangos permitidos |
 
-## Git
-
-| Comando                   | Función                          |
-| ------------------------- | -------------------------------- |
-| `git status`              | Consultar estado del repositorio |
-| `git add .`               | Preparar cambios                 |
-| `git commit -m "mensaje"` | Registrar cambios                |
-| `git push`                | Subir cambios a GitHub           |
-| `git pull`                | Descargar cambios                |
-| `git log --oneline`       | Consultar historial de commits   |
-
 ## Verificación del entorno
 
 | Comando                     | Función               |
@@ -94,3 +83,94 @@ pnpm build
 ## Servidor local
 
 http://localhost:4321/
+
+## Git
+
+| Comando                   | Función                          |
+| ------------------------- | -------------------------------- |
+| `git status`              | Consultar estado del repositorio |
+| `git add .`               | Preparar cambios                 |
+| `git commit -m "mensaje"` | Registrar cambios                |
+| `git push`                | Subir cambios a GitHub           |
+| `git pull`                | Descargar cambios                |
+| `git log --oneline`       | Consultar historial de commits   |
+
+## 🔍 Git — Revisión de cambios
+
+| Comando                    | Función                                      |
+| -------------------------- | -------------------------------------------- |
+| `git status`               | Consultar el estado del repositorio          |
+| `git diff`                 | Revisar cambios aún no preparados            |
+| `git diff --stat`          | Resumen estadístico de cambios no preparados |
+| `git diff --cached`        | Revisar cambios preparados para el commit    |
+| `git diff --cached --stat` | Resumen de cambios preparados                |
+| `git diff HEAD --stat`     | Comparar cambios respecto al último commit   |
+| `git diff main --stat`     | Comparar el estado actual con la rama main   |
+
+## 🔄 Git — Sincronización después de un Pull Request
+
+Una vez fusionado el Pull Request en GitHub, debemos actualizar
+nuestro repositorio local y eliminar las ramas que ya cumplieron
+su propósito.
+
+### Comandos
+
+| Comando                               | Función                                                      |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `git switch main`                     | Cambiar a la rama principal                                  |
+| `git pull origin main`                | Descargar e integrar los cambios de la rama principal remota |
+| `git branch -d feature/design-system` | Eliminar la rama local ya fusionada                          |
+| `git fetch --prune`                   | Actualizar y limpiar referencias a ramas remotas eliminadas  |
+| `git status`                          | Verificar el estado actual del repositorio                   |
+
+### Flujo de ejecución
+
+```bash
+# Cambiar a la rama principal
+git switch main
+
+# Actualizar la rama principal
+git pull origin main
+
+# Eliminar la rama local fusionada
+git branch -d feature/design-system
+
+# Limpiar referencias remotas obsoletas
+git fetch --prune
+
+# Verificar el estado del repositorio
+git status
+```
+
+### Resultado esperado
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+### Iniciar una nueva funcionalidad
+
+Después de sincronizar el repositorio, podemos crear una nueva
+rama de desarrollo:
+
+```bash
+git switch -c feature/nombre-funcionalidad
+```
+
+### Buenas prácticas
+
+- Verificar que no existan cambios locales pendientes antes de cambiar de rama.
+- Confirmar que el Pull Request esté en estado `Merged`.
+- Actualizar siempre `main` antes de crear una nueva rama.
+- Eliminar las ramas que ya fueron fusionadas.
+- Utilizar `git branch -d` en lugar de `git branch -D`.
+- No desarrollar nuevas funcionalidades directamente sobre `main`.
+
+> **Nota:** Reemplazar `feature/design-system` por el nombre
+> de la rama que corresponda en cada Pull Request.
+>
+> `git fetch --prune` no elimina ramas en GitHub; únicamente
+> limpia las referencias locales a ramas remotas que ya no existen.
