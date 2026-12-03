@@ -1,0 +1,93 @@
+---
+interface Props {
+  variant?: "primary" | "secondary" | "outline" | "ghost";
+  size?: "sm" | "md" | "lg";
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  target?: "_blank" | "_self";
+  disabled?: boolean;
+  fullWidth?: boolean;
+  download?: boolean | string;
+  class?: string;
+  "aria-label"?: string;
+}
+
+const {
+  variant = "primary",
+  size = "md",
+  href,
+  type = "button",
+  target,
+  disabled = false,
+  fullWidth = false,
+  download,
+  class: className,
+  "aria-label": ariaLabel,
+} = Astro.props;
+
+const baseClasses = `
+  inline-flex items-center justify-center gap-2
+  rounded-button font-medium whitespace-nowrap
+  transition-default
+  focus-visible:outline-2
+  focus-visible:outline-offset-4
+  focus-visible:outline-primary-light
+`;
+
+const variants = {
+  primary: `
+    bg-primary-dark text-white
+    hover:bg-primary-hover
+  `,
+
+  secondary: `
+    border border-border bg-card
+    text-text-primary hover:bg-card-hover
+  `,
+
+  outline: `
+    border border-border-hover
+    bg-transparent text-text-primary
+    hover:border-primary hover:bg-card
+  `,
+
+  ghost: `
+    bg-transparent text-primary-light
+    hover:bg-card
+  `,
+};
+
+const sizes = {
+  sm: "min-h-9 px-3 py-2 text-xs",
+  md: "min-h-11 px-5 py-3 text-sm",
+  lg: "min-h-12 px-7 py-3.5 text-base",
+};
+
+const classes = [
+  baseClasses,
+  variants[variant],
+  sizes[size],
+  fullWidth && "w-full",
+  disabled && "pointer-events-none opacity-50",
+  className,
+];
+---
+
+{href ? (
+  <a
+    href={disabled ? undefined : href}
+    target={target}
+    rel={target === "_blank" ? "noopener noreferrer" : undefined}
+    download={download}
+    aria-label={ariaLabel}
+    aria-disabled={disabled ? "true" : undefined}
+    tabindex={disabled ? -1 : undefined}
+    class:list={classes}
+  >
+    <slot />
+  </a>
+) : (
+  <button type={type} disabled={disabled} aria-label={ariaLabel} class:list={classes}>
+    <slot />
+  </button>
+)}

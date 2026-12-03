@@ -1,0 +1,65 @@
+---
+interface Props {
+  variant?: "default" | "primary" | "success" | "warning" | "error" | "outline";
+
+  size?: "sm" | "md";
+  rounded?: "default" | "full";
+  class?: string;
+}
+
+const { variant = "default", size = "md", rounded = "full", class: className } = Astro.props;
+
+const variants = {
+  default: `
+    border-border bg-card
+    text-text-secondary
+  `,
+
+  primary: `
+    border-primary/25 bg-primary/10
+    text-primary-light
+  `,
+
+  success: `
+    border-success/25 bg-success/10
+    text-green-300
+  `,
+
+  warning: `
+    border-warning/25 bg-warning/10
+    text-amber-300
+  `,
+
+  error: `
+    border-error/25 bg-error/10
+    text-red-300
+  `,
+
+  outline: `
+    border-border-hover bg-transparent
+    text-text-secondary
+  `,
+};
+
+const sizes = {
+  sm: "px-2 py-0.5 text-xs",
+  md: "px-3 py-1 text-xs",
+};
+
+const shapes = {
+  default: "rounded-md",
+  full: "rounded-full",
+};
+---
+
+<span
+  class:list={[
+    "inline-flex items-center gap-1.5 border font-medium",
+    variants[variant],
+    sizes[size],
+    shapes[rounded],
+    className,
+  ]}
+>
+  <slot />
+</span>

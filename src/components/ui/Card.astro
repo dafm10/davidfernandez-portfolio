@@ -1,0 +1,63 @@
+---
+interface Props {
+  as?: "div" | "article" | "aside" | "section";
+  variant?: "default" | "elevated" | "outline" | "featured";
+  padding?: "none" | "sm" | "md" | "lg";
+  hoverable?: boolean;
+  class?: string;
+}
+
+const {
+  as: Tag = "div",
+  variant = "default",
+  padding = "md",
+  hoverable = false,
+  class: className,
+} = Astro.props;
+
+const variants = {
+  default: `
+    border-border bg-surface
+  `,
+
+  elevated: `
+    border-border bg-card shadow-card
+  `,
+
+  outline: `
+    border-border-hover bg-transparent
+  `,
+
+  featured: `
+    border-primary/30
+    bg-linear-to-br
+    from-primary/10 to-surface
+  `,
+};
+
+const paddings = {
+  none: "p-0",
+  sm: "p-4",
+  md: "p-6",
+  lg: "p-8",
+};
+
+const hoverClasses = `
+  hover:border-primary/50
+  hover:-translate-y-1
+  hover:shadow-glow
+  motion-reduce:hover:translate-y-0
+`;
+---
+
+<Tag
+  class:list={[
+    "rounded-card border transition-default",
+    variants[variant],
+    paddings[padding],
+    hoverable && hoverClasses,
+    className,
+  ]}
+>
+  <slot />
+</Tag>
