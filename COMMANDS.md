@@ -95,6 +95,111 @@ http://localhost:4321/
 | `git pull`                | Descargar cambios                |
 | `git log --oneline`       | Consultar historial de commits   |
 
+## 🔄 Git — Actualizar una rama de trabajo desde main
+
+Este procedimiento permite incorporar los últimos cambios de
+la rama principal sin eliminar nuestra rama de trabajo ni
+perder los commits realizados en ella.
+
+### Comandos
+
+| Comando                           | Función                                                     |
+| --------------------------------- | ----------------------------------------------------------- |
+| `git status`                      | Verificar que no existan cambios pendientes                 |
+| `git switch main`                 | Cambiar a la rama principal                                 |
+| `git pull --ff-only origin main`  | Actualizar main sin generar un merge commit durante el pull |
+| `git switch docs/update-commands` | Regresar a nuestra rama de trabajo                          |
+| `git merge main`                  | Incorporar los últimos cambios de main                      |
+| `git status`                      | Verificar el estado de la integración                       |
+| `git push`                        | Actualizar la rama remota en GitHub                         |
+
+### Flujo de ejecución
+
+```bash
+git status
+git switch main
+git pull --ff-only origin main
+git switch docs/update-commands
+git merge main
+git status
+git push
+```
+
+### Buenas prácticas
+
+- Guardar y registrar los cambios pendientes antes de actualizar.
+- Mantener main actualizado.
+- Actualizar periódicamente las ramas de trabajo.
+- Resolver los conflictos antes de continuar desarrollando.
+- No eliminar una rama que todavía está en uso.
+- Verificar el estado del repositorio después de cada integración.
+
+> Reemplazar `docs/update-commands` por el nombre de la rama
+> de trabajo correspondiente.
+>
+> Si aparecen conflictos durante el merge, resolverlos antes
+> de ejecutar git push.
+
+## 🔄 Git — Actualizar una rama sin cambiar a main
+
+Este procedimiento permite incorporar los últimos cambios de
+la rama principal remota directamente en nuestra rama de trabajo,
+sin necesidad de cambiar de rama.
+
+### Comandos
+
+| Comando                 | Función                                                       |
+| ----------------------- | ------------------------------------------------------------- |
+| `git fetch origin`      | Descargar las últimas referencias del repositorio remoto      |
+| `git merge origin/main` | Incorporar los cambios de main remoto a la rama actual        |
+| `git status`            | Verificar el estado del repositorio después de la integración |
+| `git push`              | Subir los cambios de nuestra rama a GitHub                    |
+
+### Flujo de ejecución
+
+```bash
+# Verificar la rama actual y los cambios pendientes
+git status
+
+# Actualizar las referencias remotas
+git fetch origin
+
+# Incorporar los cambios de main remoto
+git merge origin/main
+
+# Verificar el resultado de la integración
+git status
+
+# Actualizar nuestra rama remota
+git push
+```
+
+### Ventajas
+
+- No requiere cambiar de rama.
+- Conserva los commits de nuestra rama de trabajo.
+- Evita reescribir el historial.
+- Permite sincronizar rápidamente los cambios.
+- Facilita el desarrollo colaborativo.
+
+### Buenas prácticas
+
+- Verificar que estamos en la rama de trabajo correcta.
+- Registrar los cambios pendientes antes de realizar el merge.
+- Resolver posibles conflictos antes de ejecutar git push.
+- Validar el funcionamiento del proyecto si se incorporaron cambios de código.
+
+> **Importante:** Este procedimiento actualiza nuestra rama de
+> trabajo, pero no actualiza la rama main local.
+>
+> El comando git push requiere que nuestra rama tenga configurada
+> su correspondiente rama remota (upstream).
+>
+> Si aparecen conflictos, resolverlos antes de continuar.
+
+````
+
+
 ## 🔍 Git — Revisión de cambios
 
 | Comando                    | Función                                      |
@@ -140,7 +245,7 @@ git fetch --prune
 
 # Verificar el estado del repositorio
 git status
-```
+````
 
 ### Resultado esperado
 
@@ -174,3 +279,19 @@ git switch -c feature/nombre-funcionalidad
 >
 > `git fetch --prune` no elimina ramas en GitHub; únicamente
 > limpia las referencias locales a ramas remotas que ya no existen.
+
+## 🌿 Git — Convenciones de ramas
+
+| Prefijo     | Propósito                                | Ejemplo                     |
+| ----------- | ---------------------------------------- | --------------------------- |
+| `feature/`  | Nuevas funcionalidades                   | `feature/global-layout`     |
+| `fix/`      | Corrección de errores                    | `fix/mobile-navigation`     |
+| `docs/`     | Actualización de documentación           | `docs/update-commands`      |
+| `refactor/` | Reestructuración de código               | `refactor/button-component` |
+| `chore/`    | Mantenimiento y configuración            | `chore/update-dependencies` |
+| `style/`    | Cambios de formato sin alterar la lógica | `style/format-components`   |
+| `test/`     | Creación o modificación de pruebas       | `test/ui-components`        |
+| `perf/`     | Optimización de rendimiento              | `perf/optimize-images`      |
+
+> Crear nuevas ramas desde main actualizado.
+> Evitar desarrollar funcionalidades directamente sobre main.
