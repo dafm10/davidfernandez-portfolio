@@ -53,6 +53,36 @@
 | `pnpm exec tsc --version`   | Versión de TypeScript |
 | `pnpm exec astro --version` | Versión de Astro      |
 
+## 📋 ¿Cuándo utilizar cada comando?
+
+| Comando             | Función                                     | Cuándo ejecutarlo                                             |
+| ------------------- | ------------------------------------------- | ------------------------------------------------------------- |
+| `pnpm dev`          | Servidor de desarrollo                      | Al comenzar a trabajar                                        |
+| `pnpm check`        | Comprobar tipos y errores de código         | Después de implementar una funcionalidad                      |
+| `pnpm format`       | Formatear todos los archivos compatibles    | Antes de un commit o cuando sea necesario                     |
+| `pnpm format:check` | Verificar el formato sin modificar archivos | Antes de un Pull Request                                      |
+| `pnpm build`        | Generar la versión de producción            | Al finalizar una funcionalidad importante o antes de publicar |
+| `pnpm preview`      | Visualizar la versión compilada             | Después de ejecutar `build`, cuando quieras probar producción |
+
+---
+
+## 🚀 Guía rápida de desarrollo
+
+| Situación                       | Comando recomendado              |
+| ------------------------------- | -------------------------------- |
+| Comenzar a programar            | `pnpm dev`                       |
+| Modificar colores o estilos CSS | Ninguno, guardar el archivo      |
+| Crear un componente             | `pnpm check` al finalizar        |
+| Cambiar lógica TypeScript       | `pnpm check`                     |
+| Corregir formato general        | `pnpm format`                    |
+| Finalizar una funcionalidad     | `pnpm validate`                  |
+| Antes de un Pull Request        | `pnpm validate`                  |
+| Antes de publicar               | `pnpm validate`                  |
+| Probar producción localmente    | `pnpm preview` después del build |
+
+> **Nota:** El comando `pnpm validate` requiere que el script
+> correspondiente esté configurado en `package.json`.
+
 ## Validación antes de publicar
 
 ```bash

@@ -1,0 +1,543 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Container from "@/components/common/Container.astro";
+import Section from "@/components/common/Section.astro";
+import SectionHeading from "@/components/common/SectionHeading.astro";
+import Button from "@/components/ui/Button.astro";
+import Badge from "@/components/ui/Badge.astro";
+import Card from "@/components/ui/Card.astro";
+import IconButton from "@components/ui/IconButton.astro";
+import SocialLink from "@components/ui/SocialLink.astro";
+import TechBadge from "@components/ui/TechBadge.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+
+import { ArrowUpRight, Download, Code, Layers, Sparkles, LayoutGrid } from "@lucide/astro";
+import { Mail, Menu } from "@lucide/astro";
+import { technologies as technologyCatalog, type TechnologyId } from "@data/technologies";
+import { siteConfig } from "@data/site";
+
+const colors = [
+  { name: "Background", value: "#09090b" },
+  { name: "Surface", value: "#111113" },
+  { name: "Card", value: "#18181b" },
+  { name: "Border", value: "#27272a" },
+  { name: "Text Primary", value: "#fafafa" },
+  { name: "Text Secondary", value: "#a1a1aa" },
+  { name: "Primary", value: "#3b82f6" },
+  { name: "Primary Light", value: "#60a5fa" },
+  { name: "Success", value: "#22c55e" },
+  { name: "Warning", value: "#f59e0b" },
+  { name: "Error", value: "#ef4444" },
+];
+
+const technologies = [
+  "Astro",
+  "React",
+  "TypeScript",
+  "Tailwind CSS",
+  "Python",
+  "Django",
+  "PostgreSQL",
+  "Shopify",
+];
+---
+
+<BaseLayout title="Design System | David Fernández">
+  <main class="site-container section-spacing space-y-20">
+    <!-- Header -->
+
+    <header class="space-y-4">
+      <p class="text-eyebrow">DF. / Component Library</p>
+
+      <h1 class="text-display">
+        Design <span class="text-gradient">System.</span>
+      </h1>
+
+      <p class="text-lead">Visual foundations and reusable components for davidfernandez.si.</p>
+
+      <div class="flex items-center gap-2">
+        <span class="animate-status-pulse size-2 rounded-full bg-success"></span>
+
+        <span class="font-mono text-xs text-text-secondary">Version 1.0 — Dark Premium</span>
+      </div>
+    </header>
+
+    <!-- Colors -->
+
+    <section class="space-y-6">
+      <p class="text-eyebrow">01 — Foundations</p>
+
+      <h2 class="text-section-title">Color palette.</h2>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {colors.map((color) => (
+          <article class="overflow-hidden rounded-card border border-border">
+            <div
+              class="h-24 border-b border-border"
+              style={`background-color: ${color.value}`}
+            ></div>
+
+            <div class="space-y-1 bg-surface p-4">
+              <h3 class="text-sm">{color.name}</h3>
+
+              <p class="font-mono text-xs text-text-secondary">{color.value.toUpperCase()}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Typography -->
+
+    <section class="space-y-8">
+      <p class="text-eyebrow">02 — Typography</p>
+
+      <h2 class="text-section-title">Typography scale.</h2>
+
+      <div class="space-y-8 rounded-card border border-border bg-surface p-8">
+        <div>
+          <p class="font-mono text-xs text-text-muted">DISPLAY</p>
+
+          <p class="text-display">Building with purpose.</p>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs text-text-muted">SECTION TITLE</p>
+
+          <h3 class="text-section-title">Featured projects.</h3>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs text-text-muted">CARD TITLE</p>
+
+          <h3 class="text-card-title">Full Stack Development</h3>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs text-text-muted">LEAD TEXT</p>
+
+          <p class="text-lead">
+            Building scalable digital solutions that connect technology and business.
+          </p>
+        </div>
+
+        <div>
+          <p class="text-eyebrow">01 — Featured project</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buttons -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="03 — Components"
+        title="Buttons."
+        description="Reusable buttons with multiple variants and sizes."
+      />
+
+      <div class="space-y-8">
+        <!-- Variants -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Variants</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <Button variant="primary">Primary</Button>
+
+            <Button variant="secondary">Secondary</Button>
+
+            <Button variant="outline">Outline</Button>
+
+            <Button variant="ghost">Ghost</Button>
+          </div>
+        </div>
+
+        <!-- Sizes -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Sizes</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <Button size="sm">Small</Button>
+
+            <Button size="md">Medium</Button>
+
+            <Button size="lg">Large</Button>
+          </div>
+        </div>
+
+        <!-- Icons -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">With icons</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <Button>
+              Explore my work
+              <ArrowUpRight size={18} />
+            </Button>
+
+            <Button variant="outline">
+              <Download size={18} />
+              Download CV
+            </Button>
+          </div>
+        </div>
+
+        <!-- Disabled -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Disabled state</p>
+
+          <Button disabled>Disabled button</Button>
+        </div>
+
+        <!-- Full width -->
+
+        <div class="max-w-md space-y-4">
+          <p class="text-eyebrow">Full width</p>
+
+          <Button fullWidth>Full width button</Button>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Tech badges -->
+
+    <!-- Badges -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="04 — Components"
+        title="Badges."
+        description="Reusable labels for technologies, categories and statuses."
+      />
+
+      <div class="space-y-8">
+        <!-- Variants -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Variants</p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <Badge>Default</Badge>
+
+            <Badge variant="primary">Featured</Badge>
+
+            <Badge variant="success">Live project</Badge>
+
+            <Badge variant="warning">In development</Badge>
+
+            <Badge variant="error">Unavailable</Badge>
+
+            <Badge variant="outline">Open source</Badge>
+          </div>
+        </div>
+
+        <!-- Technologies -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Technologies</p>
+
+          <div class="flex flex-wrap gap-3">
+            {technologies.map((technology) => (
+              <Badge rounded="default">{technology}</Badge>
+            ))}
+          </div>
+        </div>
+
+        <!-- Status -->
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Status indicator</p>
+
+          <Badge variant="success">
+            <span
+              class="size-2 rounded-full bg-success
+                 animate-status-pulse"
+            ></span>
+            Available for remote opportunities
+          </Badge>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Visual effects -->
+
+    <section class="space-y-6">
+      <p class="text-eyebrow">05 — Visual effects</p>
+
+      <h2 class="text-section-title">Backgrounds.</h2>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div
+          class="bg-grid flex min-h-48 items-center
+                 justify-center rounded-card border border-border"
+        >
+          <p class="text-card-title">Grid background</p>
+        </div>
+
+        <div
+          class="bg-radial-glow flex min-h-48 items-center
+                 justify-center rounded-card border border-border"
+        >
+          <p class="text-card-title">Radial glow</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout Components -->
+
+    <Section
+      id="layout-components"
+      spacing="compact"
+      background="surface"
+      container={false}
+      class="rounded-card border border-border"
+    >
+      <Container>
+        <SectionHeading
+          eyebrow="06 — Layout Components"
+          title="Reusable architecture."
+          description="Testing our common layout components."
+        />
+
+        <div class="grid gap-4 md:grid-cols-3">
+          {["Container", "Section", "SectionHeading"].map((component) => (
+            <article
+              class="rounded-card border border-border
+                     bg-card p-6"
+            >
+              <h3 class="text-card-title">{component}</h3>
+
+              <p class="mt-2 text-sm text-text-secondary">Reusable layout component.</p>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </Section>
+
+    <!-- Cards -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="07 — UI Components"
+        title="Cards."
+        description="Reusable containers for projects, skills and professional information."
+      />
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <!-- Default -->
+
+        <Card as="article" variant="default" hoverable class="space-y-4">
+          <Code size={28} class="text-primary-light" />
+
+          <h3 class="text-card-title">Default Card</h3>
+
+          <p class="text-sm text-text-secondary">Standard surface with a subtle border.</p>
+        </Card>
+
+        <!-- Elevated -->
+
+        <Card as="article" variant="elevated" hoverable class="space-y-4">
+          <Layers size={28} class="text-primary-light" />
+
+          <h3 class="text-card-title">Elevated Card</h3>
+
+          <p class="text-sm text-text-secondary">Additional visual depth and contrast.</p>
+        </Card>
+
+        <!-- Outline -->
+
+        <Card as="article" variant="outline" hoverable class="space-y-4">
+          <LayoutGrid size={28} class="text-primary-light" />
+
+          <h3 class="text-card-title">Outline Card</h3>
+
+          <p class="text-sm text-text-secondary">Minimal design with transparent background.</p>
+        </Card>
+
+        <!-- Featured -->
+
+        <Card as="article" variant="featured" hoverable class="space-y-4">
+          <Sparkles size={28} class="text-primary-light" />
+
+          <h3 class="text-card-title">Featured Card</h3>
+
+          <p class="text-sm text-text-secondary">Highlight important content and projects.</p>
+
+          <Badge variant="primary">Featured</Badge>
+        </Card>
+      </div>
+    </Section>
+
+    <!-- Icon Buttons -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="08 — UI Components"
+        title="Icon buttons."
+        description="Accessible icon-based actions and links."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Variants</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <IconButton label="Primary example" variant="primary">
+              <ArrowUpRight size={20} />
+            </IconButton>
+
+            <IconButton label="Secondary example" variant="secondary">
+              <Mail size={20} />
+            </IconButton>
+
+            <IconButton label="Outline example" variant="outline">
+              <Download size={20} />
+            </IconButton>
+
+            <IconButton label="Ghost example" variant="ghost">
+              <Menu size={20} />
+            </IconButton>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Sizes</p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <IconButton label="Small example" variant="outline" size="sm">
+              <Mail size={16} />
+            </IconButton>
+
+            <IconButton label="Medium example" variant="outline" size="md">
+              <Mail size={20} />
+            </IconButton>
+
+            <IconButton label="Large example" variant="outline" size="lg">
+              <Mail size={24} />
+            </IconButton>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Disabled state</p>
+
+          <IconButton label="Disabled example" variant="outline" disabled>
+            <Mail size={20} />
+          </IconButton>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Social Links -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="09 — UI Components"
+        title="Social links."
+        description="Professional profiles and contact channels."
+      />
+
+      <div class="flex flex-wrap items-center gap-4">
+        <SocialLink platform="github" href={siteConfig.social.github} />
+
+        <SocialLink platform="linkedin" href={siteConfig.social.linkedin} />
+
+        <SocialLink platform="email" href={`mailto:${siteConfig.email}`} />
+
+        <SocialLink platform="website" href={siteConfig.url} />
+      </div>
+    </Section>
+
+    <!-- Technology Badges -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="10 — UI Components"
+        title="Technology badges."
+        description="Reusable technology labels with brand icons."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Technology catalog</p>
+
+          <div class="flex flex-wrap gap-3">
+            {(Object.keys(technologyCatalog) as TechnologyId[]).map((technology) => (
+              <TechBadge technology={technology} />
+            ))}
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Without icons</p>
+
+          <div class="flex flex-wrap gap-3">
+            <TechBadge technology="react" showIcon={false} />
+
+            <TechBadge technology="typescript" showIcon={false} />
+
+            <TechBadge technology="python" showIcon={false} />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Small size</p>
+
+          <div class="flex flex-wrap gap-3">
+            <TechBadge technology="astro" size="sm" />
+
+            <TechBadge technology="react" size="sm" />
+
+            <TechBadge technology="tailwind" size="sm" />
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Status Badges -->
+
+    <Section spacing="none" container={false}>
+      <SectionHeading
+        eyebrow="11 — UI Components"
+        title="Status indicators."
+        description="Consistent visual indicators for availability and project lifecycle."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Professional availability</p>
+
+          <StatusBadge status="available" pulse />
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Project lifecycle</p>
+
+          <div class="flex flex-wrap gap-3">
+            <StatusBadge status="live" />
+
+            <StatusBadge status="development" />
+
+            <StatusBadge status="planned" />
+
+            <StatusBadge status="completed" />
+
+            <StatusBadge status="archived" />
+
+            <StatusBadge status="unavailable" />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Custom label</p>
+
+          <StatusBadge status="available" label="Disponible para trabajo remoto" />
+        </div>
+      </div>
+    </Section>
+  </main>
+</BaseLayout>

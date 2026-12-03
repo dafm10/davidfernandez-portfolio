@@ -29,6 +29,12 @@ importers:
       '@fontsource-variable/space-grotesk':
         specifier: ^5.3.0
         version: 5.3.0
+      '@iconify-json/devicon':
+        specifier: ^1.2.87
+        version: 1.2.87
+      '@iconify-json/devicon-plain':
+        specifier: ^1.2.78
+        version: 1.2.78
       '@iconify-json/mdi':
         specifier: ^1.2.3
         version: 1.2.3
@@ -375,6 +381,12 @@ packages:
 
   '@fontsource-variable/space-grotesk@5.3.0':
     resolution: {integrity: sha512-2IxmvfB08i9vnGB3Ym/AXvhRE+8XOjWMXIyDum03c+tPwH0FUoMNQfGpU8NXPxjbws0Vvss3AH0Zqt4oJBBAdw==}
+
+  '@iconify-json/devicon-plain@1.2.78':
+    resolution: {integrity: sha512-dyvk8X28F7snvgEAAAxLOe8n9fuXm3d3rBtOa9AmtSh9NtlTBYRBuFfxoC9gvvLOL3oRBafZAJkS93aJc7e9nA==}
+
+  '@iconify-json/devicon@1.2.87':
+    resolution: {integrity: sha512-gl0NpIhQSsWf4tWEvPi4u8Miwx/ozJxBzE1r1x98BF+cp/srG1cq0EEasgrAv7XTA2jLlJpfMOvDd+buwkozyw==}
 
   '@iconify-json/mdi@1.2.3':
     resolution: {integrity: sha512-O3cLwbDOK7NNDf2ihaQOH5F9JglnulNDFV7WprU2dSoZu3h3cWH//h74uQAB87brHmvFVxIOkuBX2sZSzYhScg==}
@@ -2311,6 +2323,14 @@ snapshots:
   '@fontsource-variable/jetbrains-mono@5.3.0': {}
 
   '@fontsource-variable/space-grotesk@5.3.0': {}
+
+  '@iconify-json/devicon-plain@1.2.78':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify-json/devicon@1.2.87':
+    dependencies:
+      '@iconify/types': 2.0.0
 
   '@iconify-json/mdi@1.2.3':
     dependencies:

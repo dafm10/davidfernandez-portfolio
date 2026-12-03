@@ -1,0 +1,18 @@
+---
+interface Props {
+  size?: "default" | "narrow" | "full";
+  class?: string;
+}
+
+const { size = "default", class: className } = Astro.props;
+
+const sizes = {
+  default: "site-container",
+  narrow: "content-container",
+  full: "w-full",
+};
+---
+
+<div class:list={[sizes[size], className]}>
+  <slot />
+</div>
