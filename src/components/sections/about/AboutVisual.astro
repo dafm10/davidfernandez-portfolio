@@ -1,0 +1,179 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { UserRound, BriefcaseBusiness } from "@lucide/astro";
+import { aboutContent } from "@data/about";
+import { siteConfig } from "@data/site";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  image?: ImageMetadata;
+  showExperience?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  image,
+  showExperience = true,
+  class: className,
+} = Astro.props;
+
+const content = aboutContent[locale];
+
+// Import available profile images.
+const profileImages = import.meta.glob<ImageMetadata>(
+  "/src/assets/images/profile/*.{webp,jpg,jpeg,png}",
+  {
+    eager: true,
+    import: "default",
+  },
+);
+
+// Default profile image.
+const defaultImage = profileImages["/src/assets/images/profile/david-fernandez.png"];
+
+// Prioritize the image provided through props.
+const profileImage = image ?? defaultImage;
+---
+
+<div
+  class:list={[
+    "about-visual relative isolate",
+    "mx-auto w-full min-w-0 max-w-md",
+    showExperience && "pb-8",
+    className,
+  ]}
+>
+  <!-- Decorative background glow -->
+  <div aria-hidden="true" class="about-glow pointer-events-none absolute inset-0 -z-10" />
+
+  <!-- Portrait container -->
+  <div
+    class:list={[
+      "relative aspect-4/5",
+      "overflow-hidden rounded-panel",
+      "border border-border",
+      "bg-card shadow-card",
+    ]}
+  >
+    {profileImage ? (
+      <Image
+        src={profileImage}
+        alt={content.visual.imageAlt}
+        widths={[320, 480, 640, 800, 960]}
+        sizes="(max-width: 480px) calc(100vw - 48px), 448px"
+        format="webp"
+        quality={85}
+        loading="lazy"
+        decoding="async"
+        class="absolute inset-0 h-full w-full object-cover object-center"
+      />
+    ) : (
+      <div
+        class:list={[
+          "portrait-placeholder",
+          "absolute inset-0",
+          "flex flex-col items-center justify-center",
+          "gap-5 p-6 text-center",
+        ]}
+      >
+        <div
+          class:list={[
+            "flex size-28 items-center justify-center",
+            "rounded-full border border-border",
+            "bg-surface sm:size-32",
+          ]}
+        >
+          <UserRound size={56} stroke-width={1.25} class="text-text-muted" aria-hidden="true" />
+        </div>
+
+        <div class="space-y-2">
+          <p class="font-medium text-text-secondary">{content.visual.imagePlaceholder}</p>
+
+          <p class="text-sm text-text-muted">{siteConfig.name}</p>
+        </div>
+      </div>
+    )}
+
+    <!-- Subtle image overlay -->
+    <div aria-hidden="true" class="portrait-overlay pointer-events-none absolute inset-0" />
+
+    <!-- Decorative corner markers -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-5">
+      <span class="absolute top-0 left-0 size-5 rounded-tl-sm border-t border-l border-primary-light/50" />
+      <span class="absolute top-0 right-0 size-5 rounded-tr-sm border-t border-r border-primary-light/50" />
+      <span class="absolute bottom-0 left-0 size-5 rounded-bl-sm border-b border-l border-primary-light/50" />
+      <span class="absolute right-0 bottom-0 size-5 rounded-br-sm border-r border-b border-primary-light/50" />
+    </div>
+  </div>
+
+  <!-- Professional experience card -->
+  {showExperience && (
+    <div class="relative z-10 -mt-10 px-4 sm:px-6">
+      <div
+        class:list={[
+          "flex items-center gap-4",
+          "rounded-card border border-primary/20",
+          "bg-surface p-4 sm:p-5",
+          "shadow-card",
+        ]}
+      >
+        <div
+          aria-hidden="true"
+          class:list={[
+            "flex size-12 shrink-0",
+            "items-center justify-center",
+            "rounded-button",
+            "border border-primary/20",
+            "bg-primary/10 text-primary-light",
+          ]}
+        >
+          <BriefcaseBusiness size={24} stroke-width={1.75} />
+        </div>
+
+        <div class="min-w-0 space-y-1">
+          <p
+            class:list={[
+              "font-display text-3xl font-bold",
+              "leading-none tracking-tight",
+              "text-primary-light tabular-nums",
+              "sm:text-4xl",
+            ]}
+          >
+            {content.experience.value}
+          </p>
+
+          <p class="text-sm leading-relaxed text-text-secondary">{content.experience.label}</p>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .about-glow {
+    background: radial-gradient(ellipse at center, var(--color-primary) 0%, transparent 70%);
+
+    opacity: 0.12;
+    filter: blur(55px);
+  }
+
+  .portrait-placeholder {
+    background-image:
+      radial-gradient(ellipse at 50% 30%, rgb(59 130 246 / 12%), transparent 65%),
+      linear-gradient(to right, rgb(255 255 255 / 2%) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 2%) 1px, transparent 1px);
+
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+  }
+
+  .portrait-overlay {
+    background: linear-gradient(to top, rgb(9 9 11 / 45%), transparent 35%);
+  }
+</style>
