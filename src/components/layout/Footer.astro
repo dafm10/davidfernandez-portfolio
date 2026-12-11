@@ -1,0 +1,188 @@
+---
+import { ArrowUp, MapPin } from "@lucide/astro";
+
+import Container from "@components/common/Container.astro";
+import BrandLogo from "@components/layout/BrandLogo.astro";
+import SocialLink from "@components/ui/SocialLink.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+
+import { siteConfig } from "@data/site";
+import { navigation, contactNavigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath, normalizePath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = getLocaleFromPath(Astro.url.pathname), class: className } = Astro.props;
+const currentYear = new Date().getFullYear();
+const currentPath = normalizePath(Astro.url.pathname);
+const profile = siteConfig.profile[locale];
+const footerNavigation = [...navigation, contactNavigation];
+
+const translations = {
+  en: {
+    navigation: "Navigation",
+    connect: "Let's connect",
+    connectDescription: "Have a project in mind or a remote opportunity? Let's talk.",
+    available: "Available for remote opportunities",
+    unavailable: "Currently unavailable",
+    copyright: "All rights reserved.",
+    builtWith: "Built with Astro & TypeScript",
+    backToTop: "Back to top",
+  },
+
+  es: {
+    navigation: "Navegación",
+    connect: "Conectemos",
+    connectDescription: "¿Tienes un proyecto o una oportunidad de trabajo remoto? Conversemos.",
+    available: "Disponible para trabajo remoto",
+    unavailable: "Actualmente no disponible",
+    copyright: "Todos los derechos reservados.",
+    builtWith: "Desarrollado con Astro y TypeScript",
+    backToTop: "Volver al inicio",
+  },
+} as const;
+
+const t = translations[locale];
+const availabilityStatus = siteConfig.availableForWork ? "available" : "unavailable";
+const availabilityLabel = siteConfig.availableForWork ? t.available : t.unavailable;
+---
+
+<footer class:list={["border-t border-border", "bg-background", className]}>
+  <Container>
+    <!-- Main footer content -->
+    <div
+      class:list={[
+        "grid grid-cols-1 gap-12 py-12",
+        "sm:grid-cols-2",
+        "lg:grid-cols-[1.5fr_1fr_1.25fr]",
+        "lg:gap-16 lg:py-16",
+      ]}
+    >
+      <!-- Brand and professional profile -->
+      <div class="space-y-5 sm:col-span-2 lg:col-span-1">
+        <BrandLogo locale={locale} size="lg" />
+
+        <div class="space-y-2">
+          <p class="font-medium text-text-primary">{siteConfig.name}</p>
+
+          <p class="max-w-sm text-sm leading-relaxed text-text-secondary">{profile.description}</p>
+        </div>
+
+        <StatusBadge
+          status={availabilityStatus}
+          label={availabilityLabel}
+          pulse={siteConfig.availableForWork}
+        />
+
+        <div class="flex items-center gap-2 text-sm text-text-muted">
+          <MapPin size={16} aria-hidden="true" />
+
+          <span>
+            {profile.location} · {siteConfig.utcOffset}
+          </span>
+        </div>
+      </div>
+
+      <!-- Footer navigation -->
+      <nav aria-label={t.navigation}>
+        <h2 class="mb-5 text-sm font-semibold text-text-primary">{t.navigation}</h2>
+
+        <ul class="space-y-3">
+          {footerNavigation.map((item) => {
+            const href = item.href[locale];
+
+            const isCurrentPage = currentPath === normalizePath(href);
+
+            return (
+              <li>
+                <a
+                  href={href}
+                  aria-current={isCurrentPage ? "page" : undefined}
+                  class:list={[
+                    "inline-block rounded-sm",
+                    "text-sm transition-default",
+                    "focus-visible:outline-2",
+                    "focus-visible:outline-offset-4",
+                    "focus-visible:outline-primary",
+                    isCurrentPage
+                      ? "text-primary-light"
+                      : "text-text-secondary hover:text-text-primary",
+                  ]}
+                >
+                  {item.label[locale]}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <!-- Contact and social profiles -->
+      <div class="space-y-5">
+        <h2 class="text-sm font-semibold text-text-primary">{t.connect}</h2>
+
+        <p class="text-sm leading-relaxed text-text-secondary">{t.connectDescription}</p>
+
+        <a
+          href={`mailto:${siteConfig.email}`}
+          class:list={[
+            "inline-block rounded-sm",
+            "text-sm break-all text-primary-light",
+            "transition-default hover:underline",
+            "focus-visible:outline-2",
+            "focus-visible:outline-offset-4",
+            "focus-visible:outline-primary",
+          ]}
+        >
+          {siteConfig.email}
+        </a>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <SocialLink platform="github" href={siteConfig.social.github} />
+          <SocialLink platform="linkedin" href={siteConfig.social.linkedin} />
+          <SocialLink platform="email" href={`mailto:${siteConfig.email}`} />
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer bottom bar -->
+    <div
+      class:list={[
+        "flex flex-col gap-5",
+        "border-t border-border py-6",
+        "lg:flex-row lg:items-center",
+        "lg:justify-between",
+      ]}
+    >
+      <p class="text-xs leading-relaxed text-text-muted">
+        &copy; {currentYear} {siteConfig.name}.{t.copyright}
+      </p>
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-xs text-text-muted">{t.builtWith}</p>
+
+        <a
+          href="#top"
+          aria-label={t.backToTop}
+          title={t.backToTop}
+          class:list={[
+            "inline-flex size-10 shrink-0",
+            "items-center justify-center",
+            "rounded-button border border-border",
+            "text-text-secondary transition-default",
+            "hover:border-primary hover:text-primary-light",
+            "focus-visible:outline-2",
+            "focus-visible:outline-offset-4",
+            "focus-visible:outline-primary",
+          ]}
+        >
+          <ArrowUp size={18} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </Container>
+</footer>

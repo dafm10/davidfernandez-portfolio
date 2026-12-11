@@ -1,0 +1,72 @@
+---
+import { navigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import { normalizePath, isActivePath } from "@/i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = "en", class: className } = Astro.props;
+
+const currentPath = normalizePath(Astro.url.pathname);
+
+// Determine whether a navigation link is active.
+// function isActiveLink(href: string): boolean {
+//   const targetPath = normalizePath(href);
+
+//   const homePath = locale === "es" ? "/es" : "/";
+
+//   if (targetPath === homePath) {
+//     return currentPath === targetPath;
+//   }
+
+//   return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+// }
+
+const navigationLabel = locale === "es" ? "Navegación principal" : "Main navigation";
+---
+
+<nav aria-label={navigationLabel} class:list={["hidden lg:flex", className]}>
+  <ul class="flex items-center gap-7">
+    {navigation.map((item) => {
+      const href = item.href[locale];
+      const label = item.label[locale];
+      const isActive = isActivePath(currentPath, href);
+      const isExactPage = currentPath === normalizePath(href);
+
+      return (
+        <li>
+          <a
+            href={href}
+            aria-current={isExactPage ? "page" : isActive ? "location" : undefined}
+            class:list={[
+              "relative inline-flex items-center",
+              "whitespace-nowrap py-2",
+              "text-sm font-medium",
+              "transition-default",
+              "rounded-sm",
+              "focus-visible:outline-2",
+              "focus-visible:outline-offset-4",
+              "focus-visible:outline-primary",
+              isActive ? "text-text-primary" : "text-text-secondary hover:text-text-primary",
+            ]}
+          >
+            {label}
+
+            <span
+              aria-hidden="true"
+              class:list={[
+                "absolute inset-x-0 -bottom-1",
+                "h-0.5 rounded-full",
+                "bg-primary transition-default",
+                isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+              ]}
+            />
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>
