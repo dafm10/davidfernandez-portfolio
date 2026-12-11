@@ -11,6 +11,13 @@ import SocialLink from "@components/ui/SocialLink.astro";
 import TechBadge from "@components/ui/TechBadge.astro";
 import StatusBadge from "@components/ui/StatusBadge.astro";
 
+import BrandLogo from "@/components/layout/BrandLogo.astro";
+import DesktopNav from "@/components/layout/DesktopNav.astro";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher.astro";
+import MobileNav from "@/components/layout/MobileNav.astro";
+import Header from "@components/layout/Header.astro";
+import Footer from "@/components/layout/Footer.astro";
+
 import { ArrowUpRight, Download, Code, Layers, Sparkles, LayoutGrid } from "@lucide/astro";
 import { Mail, Menu } from "@lucide/astro";
 import { technologies as technologyCatalog, type TechnologyId } from "@data/technologies";
@@ -42,8 +49,13 @@ const technologies = [
 ];
 ---
 
-<BaseLayout title="Design System | David Fernández">
-  <main class="site-container section-spacing space-y-20">
+<BaseLayout
+  title="Design System"
+  description="Portfolio design system"
+  showChrome={false}
+  noindex={true}
+>
+  <div class="site-container section-spacing space-y-20">
     <!-- Header -->
 
     <header class="space-y-4">
@@ -539,5 +551,199 @@ const technologies = [
         </div>
       </div>
     </Section>
-  </main>
+
+    <!-- BRAND LOGO -->
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="12 — UI Components"
+        title="Brand logo."
+        description="Reusable brand identity with different sizes and localization support."
+      />
+
+      <Card>
+        <div class="flex flex-wrap items-center gap-12">
+          <div class="flex flex-col items-center gap-4">
+            <BrandLogo size="sm" />
+            <span class="text-sm text-text-muted">Small</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-4">
+            <BrandLogo size="md" />
+            <span class="text-sm text-text-muted">Medium</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-4">
+            <BrandLogo size="lg" />
+            <span class="text-sm text-text-muted">Large</span>
+          </div>
+        </div>
+      </Card>
+    </Section>
+
+    <!-- Desktop Navigation -->
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="13 — Layout Components"
+        title="Desktop navigation."
+        description="Responsive, accessible and localized navigation for desktop devices."
+      />
+
+      <div class="space-y-8">
+        <!-- English Navigation -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">English navigation</p>
+
+          <Card>
+            <DesktopNav locale="en" />
+          </Card>
+        </div>
+
+        <!-- Spanish Navigation -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">Spanish navigation</p>
+
+          <Card>
+            <DesktopNav locale="es" />
+          </Card>
+        </div>
+      </div>
+    </Section>
+
+    <!-- 14. Language Switcher -->
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="14 — Layout Components"
+        title="Language switcher."
+        description="Accessible language navigation with localized route mapping."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <p class="text-eyebrow">Default variant</p>
+
+          <Card>
+            <div class="flex flex-wrap items-center gap-8">
+              <LanguageSwitcher locale="en" />
+              <LanguageSwitcher locale="es" />
+            </div>
+          </Card>
+        </div>
+
+        <div class="space-y-4">
+          <p class="text-eyebrow">Compact variant</p>
+
+          <Card>
+            <div class="flex flex-wrap items-center gap-8">
+              <LanguageSwitcher locale="en" showIcon={false} />
+
+              <LanguageSwitcher locale="es" showIcon={false} />
+            </div>
+          </Card>
+        </div>
+      </div>
+    </Section>
+
+    <!-- 15. Mobile Navigation -->
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="15 — Layout Components"
+        title="Mobile navigation."
+        description="Accessible mobile navigation with interactive menu controls and localized links."
+      />
+
+      <div class="space-y-8">
+        <!-- English mobile navigation -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">English mobile navigation</p>
+
+          <Card>
+            <div class="flex items-center justify-between">
+              <BrandLogo locale="en" size="sm" />
+
+              <MobileNav locale="en" id="preview-mobile-en" />
+            </div>
+
+            <p class="hidden text-sm text-text-muted lg:block">
+              Resize the viewport below 1024px to preview the mobile navigation.
+            </p>
+          </Card>
+        </div>
+
+        <!-- Spanish mobile navigation -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">Spanish mobile navigation</p>
+
+          <Card>
+            <div class="flex items-center justify-between">
+              <BrandLogo locale="es" size="sm" />
+
+              <MobileNav locale="es" id="preview-mobile-es" />
+            </div>
+
+            <p class="hidden text-sm text-text-muted lg:block">
+              Resize the viewport below 1024px to preview the mobile navigation.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </Section>
+
+    <!-- 16. Header -->
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="16 — Layout Components"
+        title="Header."
+        description="Global responsive header with localized navigation, language controls and contact actions."
+      />
+
+      <div class="space-y-8">
+        <!-- English Header -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">English header</p>
+
+          <div class="rounded-card border border-border">
+            <Header locale="en" sticky={false} id="preview-header-en" />
+          </div>
+        </div>
+
+        <!-- Spanish Header -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">Spanish header</p>
+
+          <div class="rounded-card border border-border">
+            <Header locale="es" sticky={false} id="preview-header-es" />
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- 17. Footer -->
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="17 — Layout Components"
+        title="Footer."
+        description="Responsive global footer with professional information, localized navigation and social links."
+      />
+
+      <div class="space-y-8">
+        <!-- English Footer -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">English footer</p>
+
+          <div class="rounded-card border border-border">
+            <Footer locale="en" />
+          </div>
+        </div>
+
+        <!-- Spanish Footer -->
+        <div class="space-y-4">
+          <p class="text-eyebrow">Spanish footer</p>
+
+          <div class="rounded-card border border-border">
+            <Footer locale="es" />
+          </div>
+        </div>
+      </div>
+    </Section>
+  </div>
 </BaseLayout>

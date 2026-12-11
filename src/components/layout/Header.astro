@@ -1,0 +1,77 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+
+import Container from "@components/common/Container.astro";
+import Button from "@components/ui/Button.astro";
+
+import BrandLogo from "@components/layout/BrandLogo.astro";
+import DesktopNav from "@components/layout/DesktopNav.astro";
+import LanguageSwitcher from "@components/layout/LanguageSwitcher.astro";
+import MobileNav from "@components/layout/MobileNav.astro";
+
+import { contactNavigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+
+import { getLocaleFromPath, normalizePath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  sticky?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  sticky = true,
+  id = "site-header",
+  class: className,
+} = Astro.props;
+
+const contactHref = contactNavigation.href[locale];
+const contactLabel = contactNavigation.label[locale];
+
+const isContactPage = normalizePath(Astro.url.pathname) === normalizePath(contactHref);
+---
+
+<header
+  id={id}
+  class:list={[
+    "relative z-40 w-full",
+    "border-b border-border",
+    "bg-background/80 backdrop-blur-xl",
+    sticky && "sticky top-0",
+    className,
+  ]}
+>
+  <Container>
+    <div class:list={["flex h-18 items-center justify-between", "gap-4 lg:h-20 lg:gap-6"]}>
+      <!-- Brand identity -->
+      <BrandLogo locale={locale} />
+
+      <!-- Desktop navigation -->
+      <DesktopNav locale={locale} />
+
+      <!-- Header actions -->
+      <div class="flex shrink-0 items-center gap-3">
+        <!-- Desktop language switcher -->
+        <LanguageSwitcher locale={locale} class="hidden xl:inline-flex" />
+
+        <!-- Compact language switcher -->
+        <LanguageSwitcher locale={locale} showIcon={false} class="xl:hidden" />
+
+        <!-- Desktop contact CTA -->
+        <div class="hidden lg:block">
+          <Button href={contactHref} variant={isContactPage ? "secondary" : "primary"} size="md">
+            {contactLabel}
+
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Button>
+        </div>
+
+        <!-- Mobile navigation -->
+        <MobileNav locale={locale} id={`${id}-mobile`} />
+      </div>
+    </div>
+  </Container>
+</header>

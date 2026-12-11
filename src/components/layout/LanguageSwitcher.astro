@@ -1,0 +1,68 @@
+---
+import { Globe } from "@lucide/astro";
+
+import { languages } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+
+import { getLocaleFromPath, getLocalizedPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  showIcon?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showIcon = true,
+  class: className,
+} = Astro.props;
+
+const supportedLocales: Locale[] = ["en", "es"];
+
+const currentPath = Astro.url.pathname;
+
+const switcherLabel = locale === "es" ? "Seleccionar idioma" : "Select language";
+---
+
+<nav
+  aria-label={switcherLabel}
+  class:list={[
+    "inline-flex shrink-0 items-center gap-1",
+    "rounded-lg border border-border",
+    "bg-surface p-1",
+    className,
+  ]}
+>
+  {showIcon && <Globe size={16} class="mx-1 shrink-0 text-text-muted" aria-hidden="true" />}
+
+  {supportedLocales.map((language) => {
+    // Determinar el idioma activo
+    const isActive = language === locale;
+
+    // generamos los enlaces
+    const href = isActive ? currentPath : getLocalizedPath(currentPath, language);
+
+    return (
+      <a
+        href={href}
+        lang={language}
+        hreflang={language}
+        aria-label={languages[language].label}
+        aria-current={isActive ? "true" : undefined}
+        class:list={[
+          "inline-flex min-h-7 items-center justify-center",
+          "rounded-md px-2.5 py-1",
+          "text-xs font-medium",
+          "transition-default",
+          "focus-visible:outline-2",
+          "focus-visible:outline-offset-2",
+          "focus-visible:outline-primary",
+          isActive ? "bg-card text-text-primary" : "text-text-muted hover:text-text-primary",
+        ]}
+      >
+        {languages[language].shortLabel}
+      </a>
+    );
+  })}
+</nav>

@@ -1,0 +1,44 @@
+---
+import { siteConfig } from "@/data/site";
+import type { Locale } from "@data/navigation"; // solamente se utiliza durante la comprobación de tipos y desaparece del JavaScript generado.
+
+interface Props {
+  locale?: Locale;
+  size?: "sm" | "md" | "lg";
+  class?: string;
+}
+
+const { locale = "en", size = "md", class: className } = Astro.props;
+
+const sizes = {
+  sm: "text-2xl",
+  md: "text-3xl",
+  lg: "text-4xl",
+};
+
+const homeHref = locale === "es" ? "/es/" : "/";
+
+const accessibleLabel =
+  locale === "es" ? `${siteConfig.name} - Inicio` : `${siteConfig.name} - Home`;
+---
+
+<a
+  href={homeHref}
+  aria-label={accessibleLabel}
+  class:list={[
+    "inline-flex shrink-0 items-center",
+    "rounded-sm font-display font-bold",
+    "leading-none tracking-tighter",
+    "text-text-primary transition-default",
+    "hover:opacity-80",
+    "focus-visible:outline-2",
+    "focus-visible:outline-offset-4",
+    "focus-visible:outline-primary",
+    sizes[size],
+    className,
+  ]}
+>
+  <span aria-hidden="true">
+    df <span class="text-primary">.</span>
+  </span>
+</a>
