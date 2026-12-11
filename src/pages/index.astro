@@ -1,40 +1,12 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import Section from "@components/common/Section.astro";
-import Button from "@components/ui/Button.astro";
-import StatusBadge from "@components/ui/StatusBadge.astro";
 
-import { ArrowRight } from "@lucide/astro";
-import { siteConfig } from "@data/site";
-import { contactNavigation } from "@data/navigation";
+import Hero from "@components/sections/hero/Hero.astro";
 ---
 
-<BaseLayout>
-  <Section>
-    <div class="flex min-h-[50dvh] flex-col items-start justify-center gap-6">
-      <StatusBadge
-        status={siteConfig.availableForWork ? "available" : "unavailable"}
-        label={
-          siteConfig.availableForWork
-            ? "Available for remote opportunities"
-            : "Currently unavailable"
-        }
-        pulse={siteConfig.availableForWork}
-      />
-
-      <p class="text-lg text-text-secondary">Hi, I'm {siteConfig.name}.</p>
-
-      <h1 class="text-display max-w-4xl">
-        Building digital experiences that
-        <span class="text-gradient">matter.</span>
-      </h1>
-
-      <p class="text-lead max-w-2xl">{siteConfig.profile.en.description}</p>
-
-      <Button href={contactNavigation.href.en} variant="primary" size="lg">
-        Let's connect
-        <ArrowRight size={18} aria-hidden="true" />
-      </Button>
-    </div>
-  </Section>
+<BaseLayout
+  lang="en"
+  description="David Fernández — Full Stack Developer, eCommerce Specialist and IT Solutions Consultant based in Peru. Available for remote opportunities."
+>
+  <Hero locale="en" />
 </BaseLayout>
