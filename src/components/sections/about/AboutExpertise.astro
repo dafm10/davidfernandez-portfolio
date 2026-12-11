@@ -1,0 +1,144 @@
+---
+import { CodeXml, ShoppingCart, BriefcaseBusiness } from "@lucide/astro";
+
+import Card from "@components/ui/Card.astro";
+import Badge from "@components/ui/Badge.astro";
+
+import { aboutContent, type AboutExpertiseId } from "@data/about";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  showTechnologies?: boolean;
+  showHeading?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showTechnologies = true,
+  showHeading = true,
+  class: className,
+} = Astro.props;
+
+const expertise = aboutContent[locale].expertise;
+
+const expertiseIcons = {
+  development: CodeXml,
+  ecommerce: ShoppingCart,
+  business: BriefcaseBusiness,
+} satisfies Record<AboutExpertiseId, typeof CodeXml>;
+
+const translations = {
+  en: {
+    heading: "Areas of expertise",
+    technologies: "Related skills and technologies",
+  },
+
+  es: {
+    heading: "Áreas de especialización",
+    technologies: "Competencias y tecnologías relacionadas",
+  },
+} as const;
+
+const t = translations[locale];
+---
+
+<div
+  role="group"
+  aria-label={t.heading}
+  class:list={["w-full min-w-0", "space-y-6 lg:space-y-8", className]}
+>
+  <!-- Expertise section heading -->
+  {showHeading && (
+    <h3
+      class:list={[
+        "font-display text-xl font-semibold",
+        "tracking-tight text-text-primary",
+        "sm:text-2xl",
+      ]}
+    >
+      {t.heading}
+    </h3>
+  )}
+
+  <!-- Expertise cards -->
+  <ul
+    role="list"
+    class:list={[
+      "m-0 grid list-none grid-cols-1",
+      "items-stretch gap-5 p-0",
+      "md:grid-cols-2 lg:grid-cols-3",
+      "lg:gap-6",
+    ]}
+  >
+    {expertise.map((item) => {
+      const Icon = expertiseIcons[item.id];
+
+      return (
+        <li class="min-w-0">
+          <Card
+            variant="outline"
+            padding="lg"
+            hoverable={true}
+            class="group flex h-full flex-col gap-5 transition-default hover:border-primary/40 hover:bg-primary/5"
+          >
+            <!-- Expertise icon -->
+            <div
+              aria-hidden="true"
+              class:list={[
+                "inline-flex size-12 shrink-0",
+                "items-center justify-center",
+                "rounded-button",
+                "border border-primary/20",
+                "bg-primary/10 text-primary-light",
+                "transition-default",
+                "group-hover:border-primary/40",
+                "group-hover:bg-primary/15",
+              ]}
+            >
+              <Icon size={24} stroke-width={1.75} />
+            </div>
+
+            <!-- Expertise description -->
+            <div class="space-y-3">
+              <p
+                class:list={[
+                  "font-display text-xl",
+                  "font-semibold tracking-tight",
+                  "text-text-primary",
+                ]}
+              >
+                {item.title}
+              </p>
+
+              <p class:list={["text-sm leading-relaxed", "text-text-secondary"]}>
+                {item.description}
+              </p>
+            </div>
+
+            <!-- Related technologies and skills -->
+            {showTechnologies && item.technologies.length > 0 && (
+              <div class:list={["mt-auto", "border-t border-border", "pt-5"]}>
+                <ul
+                  role="list"
+                  aria-label={t.technologies}
+                  class="m-0 flex list-none flex-wrap gap-2 p-0"
+                >
+                  {item.technologies.map((technology) => (
+                    <li class="min-w-0 max-w-full">
+                      <Badge variant="outline" size="sm" class="max-w-full whitespace-normal">
+                        {technology}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Card>
+        </li>
+      );
+    })}
+  </ul>
+</div>

@@ -1,0 +1,102 @@
+---
+import type { ImageMetadata } from "astro";
+
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+
+import Breadcrumbs from "@components/common/Breadcrumbs.astro";
+import PageHeading from "@components/common/PageHeading.astro";
+
+import AboutVisual from "@components/sections/about/AboutVisual.astro";
+import AboutContent from "@components/sections/about/AboutContent.astro";
+import AboutExpertise from "@components/sections/about/AboutExpertise.astro";
+import AboutCTA from "@components/sections/about/AboutCTA.astro";
+
+import { aboutContent } from "@data/about";
+
+import { navigation, type Locale } from "@data/navigation";
+
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  image?: ImageMetadata;
+}
+
+const { locale = getLocaleFromPath(Astro.url.pathname), image } = Astro.props;
+
+const content = aboutContent[locale];
+
+const homeItem = navigation.find((item) => item.id === "home");
+
+const aboutItem = navigation.find((item) => item.id === "about");
+
+const breadcrumbs = [
+  {
+    label: homeItem?.label[locale] ?? (locale === "es" ? "Inicio" : "Home"),
+
+    href: homeItem?.href[locale] ?? (locale === "es" ? "/es/" : "/"),
+  },
+
+  {
+    label: aboutItem?.label[locale] ?? content.page.title,
+  },
+];
+
+const expertiseHeading = {
+  en: {
+    title: "Areas of expertise",
+
+    description: "The disciplines that shape my professional approach.",
+  },
+
+  es: {
+    title: "Áreas de especialización",
+
+    description: "Las disciplinas que definen mi enfoque profesional.",
+  },
+} as const;
+
+const expertise = expertiseHeading[locale];
+---
+
+<!-- Page introduction -->
+<Section id="about-page" spacing="compact" class="border-b border-border">
+  <div class="flex flex-col gap-8 lg:gap-10">
+    <Breadcrumbs items={breadcrumbs} locale={locale} />
+
+    <PageHeading
+      eyebrow={content.page.heading.eyebrow}
+      title={content.page.heading.title}
+      description={content.page.heading.description}
+    />
+  </div>
+</Section>
+
+<!-- Professional biography -->
+<Section id="biography" background="default">
+  <div
+    class:list={[
+      "grid min-w-0 grid-cols-1",
+      "items-start gap-10",
+      "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]",
+      "lg:gap-12 xl:gap-16",
+    ]}
+  >
+    <AboutVisual locale={locale} image={image} showExperience={true} />
+
+    <AboutContent locale={locale} variant="full" showActions={false} />
+  </div>
+</Section>
+
+<!-- Professional expertise -->
+<Section id="expertise" background="surface">
+  <SectionHeading title={expertise.title} description={expertise.description} align="left" />
+
+  <AboutExpertise locale={locale} showHeading={false} showTechnologies={true} />
+</Section>
+
+<!-- Contact call to action -->
+<Section id="about-contact" background="default">
+  <AboutCTA locale={locale} />
+</Section>

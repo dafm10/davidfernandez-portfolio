@@ -1,0 +1,52 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  align?: "left" | "center";
+  id?: string;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  align = "left",
+  id = "page-title",
+  class: className,
+} = Astro.props;
+
+const isCentered = align === "center";
+---
+
+<div
+  class:list={[
+    "flex min-w-0 flex-col gap-4",
+    isCentered ? "items-center text-center" : "items-start text-left",
+    className,
+  ]}
+>
+  <!-- Optional eyebrow -->
+  {eyebrow && <p class="text-eyebrow text-primary-light">{eyebrow}</p>}
+
+  <!-- Main page title -->
+  <h1
+    id={id}
+    class:list={[
+      "font-display font-bold",
+      "max-w-4xl",
+      "text-4xl leading-tight tracking-tight",
+      "text-text-primary",
+      "sm:text-5xl lg:text-6xl",
+    ]}
+  >
+    {title}
+  </h1>
+
+  <!-- Optional page description -->
+  {description && <p class:list={["text-lead max-w-2xl", "text-text-secondary"]}>{description}</p>}
+
+  <!-- Decorative accent -->
+  <div aria-hidden="true" class="mt-2 h-0.5 w-12 rounded-full bg-primary" />
+</div>

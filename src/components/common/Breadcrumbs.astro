@@ -1,0 +1,79 @@
+---
+import { House, ChevronRight } from "@lucide/astro";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  locale?: Locale;
+  showHomeIcon?: boolean;
+  class?: string;
+}
+
+const {
+  items,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showHomeIcon = true,
+  class: className,
+} = Astro.props;
+
+const ariaLabel = locale === "es" ? "Ruta de navegación" : "Breadcrumb";
+---
+
+<nav aria-label={ariaLabel} class:list={["min-w-0", className]}>
+  <ol
+    role="list"
+    class:list={[
+      "m-0 flex list-none flex-wrap",
+      "items-center gap-x-2 gap-y-2 p-0",
+      "text-sm text-text-muted",
+    ]}
+  >
+    {items.map((item, index) => {
+      const isFirst = index === 0;
+      const isLast = index === items.length - 1;
+
+      return (
+        <li class="flex min-w-0 items-center gap-2">
+          {!isFirst && (
+            <ChevronRight
+              size={14}
+              stroke-width={1.75}
+              class="shrink-0 text-text-muted"
+              aria-hidden="true"
+            />
+          )}
+
+          {!isLast && item.href ? (
+            <a
+              href={item.href}
+              class:list={[
+                "inline-flex items-center gap-2",
+                "transition-default",
+                "hover:text-primary-light",
+              ]}
+            >
+              {isFirst && showHomeIcon && (
+                <House size={15} stroke-width={1.75} aria-hidden="true" />
+              )}
+
+              {item.label}
+            </a>
+          ) : (
+            <span
+              aria-current={isLast ? "page" : undefined}
+              class:list={["wrap-break-word", isLast && "font-medium text-text-primary"]}
+            >
+              {item.label}
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

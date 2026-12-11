@@ -26,7 +26,7 @@ export const navigation: NavigationItem[] = [
     },
     href: {
       en: "/about/",
-      es: "es/sobre-mi/",
+      es: "/es/sobre-mi",
     },
   },
   {

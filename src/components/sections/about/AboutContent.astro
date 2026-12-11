@@ -1,0 +1,104 @@
+---
+import { ArrowRight, FileText, Mail } from "@lucide/astro";
+
+import Button from "@components/ui/Button.astro";
+
+import { aboutContent } from "@data/about";
+import { navigation, contactNavigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  variant?: "summary" | "full";
+  showActions?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  variant = "summary",
+  showActions = true,
+  class: className,
+} = Astro.props;
+
+const content = aboutContent[locale];
+
+const isFull = variant === "full";
+
+const HeadingTag = isFull ? "h2" : "h3";
+
+const paragraphs = isFull ? content.page.narrative : content.introduction.paragraphs;
+
+const aboutHref =
+  navigation.find((item) => item.id === "about")?.href[locale] ??
+  (locale === "es" ? "/es/sobre-mi/" : "/about/");
+
+const resumeHref =
+  navigation.find((item) => item.id === "resume")?.href[locale] ??
+  (locale === "es" ? "/es/curriculum/" : "/resume/");
+
+const contactHref = contactNavigation.href[locale];
+
+const primaryHref = isFull ? contactHref : aboutHref;
+
+const primaryLabel = isFull ? content.actions.contact : content.actions.about;
+
+const PrimaryIcon = isFull ? Mail : ArrowRight;
+---
+
+<div class:list={["relative min-w-0", "flex flex-col items-start", "gap-6 lg:gap-8", className]}>
+  <!-- Professional introduction heading -->
+  <div class="space-y-4">
+    <HeadingTag
+      class:list={[
+        "font-display text-2xl font-semibold",
+        "leading-tight tracking-tight",
+        "text-text-primary",
+        "sm:text-3xl lg:text-4xl",
+      ]}
+    >
+      {content.introduction.title}
+    </HeadingTag>
+
+    <!-- Decorative accent -->
+    <div aria-hidden="true" class="h-0.5 w-12 rounded-full bg-primary" />
+  </div>
+
+  <!-- Professional narrative -->
+  <div class:list={["w-full space-y-5", isFull ? "max-w-3xl" : "max-w-2xl"]}>
+    {paragraphs.map((paragraph) => (
+      <p class:list={["text-base leading-relaxed", "text-text-secondary", "lg:text-lg"]}>
+        {paragraph}
+      </p>
+    ))}
+  </div>
+
+  <!-- Navigation actions -->
+  {showActions && (
+    <div
+      class:list={[
+        "grid w-full grid-cols-1 gap-3",
+        "sm:flex sm:w-auto sm:flex-wrap",
+        "sm:items-center",
+      ]}
+    >
+      <Button
+        href={primaryHref}
+        variant={isFull ? "primary" : "outline"}
+        size="lg"
+        class="justify-center"
+      >
+        {primaryLabel}
+
+        <PrimaryIcon size={18} stroke-width={1.75} aria-hidden="true" />
+      </Button>
+
+      <Button href={resumeHref} variant="ghost" size="lg" class="justify-center">
+        <FileText size={18} stroke-width={1.75} aria-hidden="true" />
+
+        {content.actions.resume}
+      </Button>
+    </div>
+  )}
+</div>

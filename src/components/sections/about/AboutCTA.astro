@@ -1,0 +1,90 @@
+---
+import { ArrowRight, FileText } from "@lucide/astro";
+
+import Button from "@components/ui/Button.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+
+import { aboutContent } from "@data/about";
+import { siteConfig } from "@data/site";
+import { navigation, contactNavigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = getLocaleFromPath(Astro.url.pathname), class: className } = Astro.props;
+
+const content = aboutContent[locale];
+
+const isAvailable = siteConfig.availableForWork;
+
+const contactHref = contactNavigation.href[locale];
+
+const resumeHref =
+  navigation.find((item) => item.id === "resume")?.href[locale] ??
+  (locale === "es" ? "/es/curriculum/" : "/resume/");
+---
+
+<section
+  aria-labelledby="about-cta-title"
+  class:list={[
+    "relative isolate overflow-hidden",
+    "rounded-panel border border-primary/20",
+    "bg-surface shadow-card",
+    "px-6 py-10",
+    "sm:px-10 sm:py-14",
+    "lg:px-16 lg:py-16",
+    className,
+  ]}
+>
+  <!-- Decorative background -->
+  <div aria-hidden="true" class="cta-glow pointer-events-none absolute inset-0 -z-10" />
+
+  <!-- CTA content -->
+  <div class="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
+    <StatusBadge
+      status={isAvailable ? "available" : "unavailable"}
+      label={isAvailable ? content.cta.availability : content.cta.unavailable}
+      pulse={isAvailable}
+    />
+
+    <h2 id="about-cta-title" class="text-section-title text-text-primary">
+      {content.cta.title}
+    </h2>
+
+    <p class="text-lead max-w-xl text-text-secondary">{content.cta.description}</p>
+
+    <div
+      class:list={[
+        "grid w-full grid-cols-1 gap-3",
+        "sm:flex sm:w-auto sm:flex-wrap",
+        "sm:justify-center",
+      ]}
+    >
+      <Button href={contactHref} variant="primary" size="lg" class="justify-center">
+        {content.actions.contact}
+
+        <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
+      </Button>
+
+      <Button href={resumeHref} variant="outline" size="lg" class="justify-center">
+        <FileText size={18} stroke-width={1.75} aria-hidden="true" />
+
+        {content.actions.resume}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-glow {
+    background: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 15%, transparent),
+      transparent 70%
+    );
+  }
+</style>
