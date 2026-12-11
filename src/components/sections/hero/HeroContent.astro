@@ -1,0 +1,122 @@
+---
+import { ArrowRight, FileText, MapPin } from "@lucide/astro";
+
+import Button from "@components/ui/Button.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+import SocialLink from "@components/ui/SocialLink.astro";
+
+import { siteConfig } from "@data/site";
+import { heroContent } from "@data/hero";
+import { navigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = getLocaleFromPath(Astro.url.pathname), class: className } = Astro.props;
+
+const content = heroContent[locale];
+const profile = siteConfig.profile[locale];
+
+const isAvailable = siteConfig.availableForWork;
+
+const projectsHref =
+  navigation.find((item) => item.id === "projects")?.href[locale] ??
+  (locale === "es" ? "/es/proyectos/" : "/projects/");
+
+const resumeHref =
+  navigation.find((item) => item.id === "resume")?.href[locale] ??
+  (locale === "es" ? "/es/curriculum/" : "/resume/");
+
+const socialLabels = {
+  en: {
+    github: "Visit my GitHub profile",
+    linkedin: "Visit my LinkedIn profile",
+    email: "Send me an email",
+  },
+  es: {
+    github: "Visitar mi perfil de GitHub",
+    linkedin: "Visitar mi perfil de LinkedIn",
+    email: "Enviarme un correo",
+  },
+} as const;
+
+const labels = socialLabels[locale];
+---
+
+<div class:list={["relative min-w-0", "flex flex-col items-start", "gap-6 lg:gap-8", className]}>
+  <!-- Professional availability -->
+  <StatusBadge
+    status={isAvailable ? "available" : "unavailable"}
+    label={isAvailable ? content.availability.available : content.availability.unavailable}
+    pulse={isAvailable}
+  />
+
+  <!-- Personal introduction -->
+  <div class="space-y-4">
+    <p class="text-base text-text-secondary sm:text-lg">
+      {content.greeting} <span class="font-semibold text-text-primary">{siteConfig.name}.</span>
+    </p>
+
+    <!-- Main headline -->
+    <h1 id="hero-title" class="text-display text-text-primary">
+      {content.headline}
+    </h1>
+
+    <!-- Professional positioning -->
+    <p
+      class:list={[
+        "font-display text-xl font-semibold",
+        "leading-tight tracking-tight",
+        "text-primary-light",
+        "sm:text-2xl xl:text-3xl",
+      ]}
+    >
+      {content.tagline}
+    </p>
+  </div>
+
+  <!-- Professional value proposition -->
+  <p class="text-lead max-w-xl text-text-secondary">{content.description}</p>
+
+  <!-- Primary and secondary actions -->
+  <div class="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap">
+    <Button href={projectsHref} variant="primary" size="lg" class="justify-center">
+      {content.actions.projects}
+
+      <ArrowRight size={18} aria-hidden="true" />
+    </Button>
+
+    <Button href={resumeHref} variant="outline" size="lg" class="justify-center">
+      <FileText size={18} aria-hidden="true" />
+
+      {content.actions.resume}
+    </Button>
+  </div>
+
+  <!-- Social profiles and location -->
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-4">
+    <div class="flex items-center gap-2">
+      <SocialLink platform="github" href={siteConfig.social.github} label={labels.github} />
+
+      <SocialLink platform="linkedin" href={siteConfig.social.linkedin} label={labels.linkedin} />
+
+      <SocialLink platform="email" href={`mailto:${siteConfig.email}`} label={labels.email} />
+    </div>
+
+    <!-- Decorative divider -->
+    <span aria-hidden="true" class="hidden h-6 w-px bg-border sm:block" />
+
+    <!-- Location and timezone -->
+    <div class="flex items-center gap-2 text-sm text-text-muted">
+      <MapPin size={16} class="shrink-0" aria-hidden="true" />
+
+      <span>
+        {profile.location} · {siteConfig.utcOffset}
+      </span>
+    </div>
+  </div>
+</div>

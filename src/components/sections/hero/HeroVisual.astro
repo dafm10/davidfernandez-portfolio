@@ -1,0 +1,343 @@
+---
+import { CodeXml, Globe, Ellipsis } from "@lucide/astro";
+import { siteConfig } from "@data/site";
+import { heroTechnologies } from "@data/hero";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  animated?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  animated = true,
+  class: className,
+} = Astro.props;
+
+const isAvailable = siteConfig.availableForWork;
+
+const translations = {
+  en: {
+    ready: "Ready to build",
+    unavailable: "Currently unavailable",
+    remote: "Remote-friendly",
+    codeLabel: "Developer profile in TypeScript",
+  },
+
+  es: {
+    ready: "Listo para desarrollar",
+    unavailable: "Actualmente no disponible",
+    remote: "Enfoque remoto",
+    codeLabel: "Perfil del desarrollador en TypeScript",
+  },
+} as const;
+
+const t = translations[locale];
+
+type TokenType = "keyword" | "variable" | "property" | "string" | "boolean" | "punctuation";
+
+interface CodeToken {
+  value: string;
+  type: TokenType;
+}
+
+type CodeLine = CodeToken[];
+
+const tokenClasses: Record<TokenType, string> = {
+  keyword: "text-violet-400",
+  variable: "text-primary-light",
+  property: "text-sky-300",
+  string: "text-emerald-300",
+  boolean: "text-amber-300",
+  punctuation: "text-text-secondary",
+};
+
+function token(value: string, type: TokenType): CodeToken {
+  return { value, type };
+}
+
+// Group technologies into pairs.
+const technologyGroups: string[][] = [];
+
+for (let index = 0; index < heroTechnologies.length; index += 2) {
+  technologyGroups.push(heroTechnologies.slice(index, index + 2));
+}
+
+// Generate the technology array lines.
+const technologyLines: CodeLine[] = technologyGroups.map((group, groupIndex) => {
+  const line: CodeLine = [token("    ", "punctuation")];
+
+  group.forEach((technology, index) => {
+    line.push(token(JSON.stringify(technology), "string"));
+
+    const isLastTechnology =
+      groupIndex === technologyGroups.length - 1 && index === group.length - 1;
+
+    if (!isLastTechnology) {
+      line.push(token(index === group.length - 1 ? "," : ", ", "punctuation"));
+    }
+  });
+
+  return line;
+});
+
+// Generate a string property.
+function stringProperty(property: string, value: string): CodeLine {
+  return [
+    token("  ", "punctuation"),
+    token(property, "property"),
+    token(": ", "punctuation"),
+    token(JSON.stringify(value), "string"),
+    token(",", "punctuation"),
+  ];
+}
+
+// Build the complete developer profile.
+const codeLines: CodeLine[] = [
+  [token("const ", "keyword"), token("developer", "variable"), token(" = {", "punctuation")],
+  stringProperty("name", siteConfig.name),
+  stringProperty("role", siteConfig.role),
+  [token("  ", "punctuation"), token("stack", "property"), token(": [", "punctuation")],
+
+  ...technologyLines,
+
+  [token("  ],", "punctuation")],
+  stringProperty("location", siteConfig.location),
+  [
+    token("  ", "punctuation"),
+    token("availableForWork", "property"),
+    token(": ", "punctuation"),
+    token(String(isAvailable), "boolean"),
+    token(",", "punctuation"),
+  ],
+
+  [token("};", "punctuation")],
+];
+---
+
+<div
+  class:list={[
+    "hero-visual relative isolate",
+    "mx-auto w-full min-w-0 max-w-xl",
+    "px-1 py-5 sm:px-3 sm:py-8",
+    className,
+  ]}
+>
+  <!-- Decorative background glow -->
+  <div
+    aria-hidden="true"
+    class:list={[
+      "visual-glow pointer-events-none",
+      "absolute inset-0 -z-10",
+      "rounded-full opacity-40",
+      animated && "visual-glow-animated",
+    ]}
+  />
+
+  <!-- Floating technology label -->
+  <div
+    aria-hidden="true"
+    class:list={[
+      "absolute -top-1 right-4 z-20",
+      "hidden items-center gap-2 sm:flex",
+      "rounded-button border border-primary/20",
+      "bg-surface px-3 py-2",
+      "text-xs font-medium text-primary-light",
+      "shadow-card",
+      animated && "visual-float",
+    ]}
+  >
+    <CodeXml size={16} />
+
+    <span>Full Stack</span>
+  </div>
+
+  <!-- Code editor -->
+  <div
+    class:list={[
+      "relative overflow-hidden",
+      "rounded-panel border border-border",
+      "bg-surface shadow-card",
+    ]}
+  >
+    <!-- Editor top bar -->
+    <div
+      class:list={[
+        "flex items-center justify-between gap-3",
+        "border-b border-border",
+        "bg-card/50 px-4 py-3",
+        "sm:px-5",
+      ]}
+    >
+      <!-- Decorative window controls -->
+      <div aria-hidden="true" class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-full bg-error/80" />
+
+        <span class="size-2.5 rounded-full bg-warning/80" />
+
+        <span class="size-2.5 rounded-full bg-success/80" />
+      </div>
+
+      <!-- File name -->
+      <div
+        class:list={[
+          "flex min-w-0 items-center gap-2",
+          "rounded-md border border-border",
+          "bg-background px-2.5 py-1.5",
+          "font-mono text-xs text-text-muted",
+        ]}
+      >
+        <span aria-hidden="true" class="font-semibold text-primary-light">
+          TS
+        </span>
+
+        <span>developer.ts</span>
+      </div>
+
+      <Ellipsis size={18} class="shrink-0 text-text-muted" aria-hidden="true" />
+    </div>
+
+    <!-- Editor code -->
+
+    <!-- Editor code -->
+    <div class="overflow-x-auto" role="region" aria-label={t.codeLabel} tabindex="0">
+      <div
+        class:list={[
+          "w-max min-w-full",
+          "px-3 py-5 sm:px-5 sm:py-6",
+          "font-mono text-[11px]",
+          "leading-7 sm:text-xs xl:text-sm",
+        ]}
+      >
+        {codeLines.map((line, index) => (
+          <div class="flex items-baseline gap-4">
+            <!-- Line number -->
+            <span
+              aria-hidden="true"
+              class:list={[
+                "w-5 shrink-0 select-none",
+                "text-right tabular-nums",
+                "text-text-muted opacity-60",
+              ]}
+            >
+              {index + 1}
+            </span>
+
+            <!-- Code tokens -->
+            <div class="flex items-baseline whitespace-pre">
+              {line.map((part) => (
+                <span class:list={["inline-block shrink-0", tokenClasses[part.type]]}>
+                  {part.value}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Editor status bar -->
+    <div
+      class:list={[
+        "flex flex-wrap items-center",
+        "justify-between gap-3",
+        "border-t border-border",
+        "bg-card/50 px-4 py-3",
+        "sm:px-5",
+      ]}
+    >
+      <div class="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          class:list={[
+            "size-2 shrink-0 rounded-full",
+            isAvailable ? "bg-success" : "bg-text-muted",
+            isAvailable && animated && "animate-status-pulse",
+          ]}
+        />
+
+        <span
+          class:list={["text-xs font-medium", isAvailable ? "text-success" : "text-text-muted"]}
+        >
+          {isAvailable ? t.ready : t.unavailable}
+        </span>
+      </div>
+
+      <span class="font-mono text-[10px] text-text-muted sm:text-xs">TypeScript · UTF-8</span>
+    </div>
+  </div>
+
+  <!-- Floating remote-work label -->
+  <div
+    aria-hidden="true"
+    class:list={[
+      "absolute -bottom-1 left-4 z-20",
+      "hidden items-center gap-2 sm:flex",
+      "rounded-button border border-border",
+      "bg-surface px-3 py-2",
+      "text-xs text-text-secondary",
+      "shadow-card",
+      animated && "visual-float-delayed",
+    ]}
+  >
+    <Globe size={16} class="text-primary-light" />
+
+    <span>
+      {t.remote} · {siteConfig.utcOffset}
+    </span>
+  </div>
+</div>
+
+<style>
+  .visual-glow {
+    background: radial-gradient(ellipse at center, var(--color-primary) 0%, transparent 70%);
+
+    filter: blur(65px);
+  }
+
+  .visual-glow-animated {
+    animation: glow-breathe 7s ease-in-out infinite;
+  }
+
+  .visual-float {
+    animation: visual-float 6s ease-in-out infinite;
+  }
+
+  .visual-float-delayed {
+    animation: visual-float 6s ease-in-out infinite;
+    animation-delay: -3s;
+  }
+
+  @keyframes visual-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+
+  @keyframes glow-breathe {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .visual-float,
+    .visual-float-delayed,
+    .visual-glow-animated {
+      animation: none;
+    }
+  }
+</style>

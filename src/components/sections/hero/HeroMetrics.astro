@@ -1,0 +1,74 @@
+---
+import { BriefcaseBusiness, ShoppingBag, Package } from "@lucide/astro";
+import { heroContent, type HeroMetricId } from "@data/hero";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+
+const { locale = getLocaleFromPath(Astro.url.pathname), class: className } = Astro.props;
+
+const metrics = heroContent[locale].metrics;
+
+const metricIcons = {
+  experience: BriefcaseBusiness,
+  orders: ShoppingBag,
+  products: Package,
+} satisfies Record<HeroMetricId, typeof Package>;
+
+const metricsLabel = locale === "es" ? "Indicadores profesionales" : "Professional metrics";
+---
+
+<div
+  role="group"
+  aria-label={metricsLabel}
+  class:list={["w-full border-t border-border", "pt-8 sm:pt-10", className]}
+>
+  <dl class:list={["grid grid-cols-1 gap-8", "sm:grid-cols-3", "lg:gap-12"]}>
+    {metrics.map((metric) => {
+      const Icon = metricIcons[metric.id];
+
+      return (
+        <div
+          class:list={[
+            "flex min-w-0 flex-col gap-3",
+            "border-b border-border pb-6",
+            "last:border-b-0 last:pb-0",
+            "sm:border-b-0 sm:pb-0",
+          ]}
+        >
+          <div
+            aria-hidden="true"
+            class:list={[
+              "inline-flex size-10",
+              "items-center justify-center",
+              "rounded-button",
+              "border border-primary/20",
+              "bg-primary/10",
+              "text-primary-light",
+            ]}
+          >
+            <Icon size={20} stroke-width={1.75} />
+          </div>
+
+          <dt class="order-2 text-sm leading-relaxed text-text-secondary">{metric.label}</dt>
+
+          <dd
+            class:list={[
+              "order-1 font-display",
+              "text-3xl font-bold",
+              "tracking-tight tabular-nums",
+              "text-text-primary",
+              "lg:text-4xl",
+            ]}
+          >
+            {metric.value}
+          </dd>
+        </div>
+      );
+    })}
+  </dl>
+</div>
