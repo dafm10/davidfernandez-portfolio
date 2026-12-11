@@ -1,0 +1,248 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { ArrowUpRight, Globe, Monitor, Play, FileText } from "@lucide/astro";
+
+import Breadcrumbs from "@components/common/Breadcrumbs.astro";
+import Button from "@components/ui/Button.astro";
+import Badge from "@components/ui/Badge.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+import TechBadge from "@components/ui/TechBadge.astro";
+
+import {
+  getProjectsPath,
+  projectCategories,
+  projectStatuses,
+  projectsContent,
+} from "@data/projects";
+
+import { navigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import type { Project } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+import { getProjectImage } from "../../../utils/projectImages";
+
+interface Props {
+  project: Project;
+  locale?: Locale;
+  showCover?: boolean;
+  class?: string;
+}
+
+const {
+  project,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showCover = true,
+  class: className,
+} = Astro.props;
+
+const content = project.content[locale];
+const t = projectsContent[locale];
+
+const homeItem = navigation.find((item) => item.id === "home");
+const breadcrumbs = [
+  {
+    label: homeItem?.label[locale] ?? (locale === "es" ? "Inicio" : "Home"),
+    href: homeItem?.href[locale] ?? (locale === "es" ? "/es/" : "/"),
+  },
+  {
+    label: t.page.title,
+    href: getProjectsPath(locale),
+  },
+  {
+    label: content.title,
+  },
+];
+
+const cover = project.images?.cover;
+const coverImage = getProjectImage(cover?.src);
+const website = project.links?.website;
+const github = project.links?.github;
+const demo = project.links?.demo;
+const documentation = project.links?.documentation;
+const hasLinks = Boolean(website || github || demo || documentation);
+---
+
+<div class:list={["flex min-w-0 flex-col gap-8 lg:gap-10", className]}>
+  <Breadcrumbs items={breadcrumbs} locale={locale} />
+
+  <div class="max-w-4xl space-y-6">
+    <!-- Project labels -->
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="text-eyebrow text-primary-light">{t.labels.caseStudy}</p>
+
+      <StatusBadge
+        status={project.status}
+        label={projectStatuses[project.status][locale]}
+        pulse={false}
+      />
+
+      {project.visibility.featured && (
+        <Badge variant="outline" size="sm">
+          {t.labels.featured}
+        </Badge>
+      )}
+    </div>
+
+    <!-- Project title -->
+    <h1
+      class:list={[
+        "font-display font-bold tracking-tight",
+        "text-text-primary",
+        "text-4xl sm:text-5xl lg:text-6xl",
+      ]}
+    >
+      {content.title}
+    </h1>
+
+    <p class:list={["font-display text-xl font-medium", "text-primary-light sm:text-2xl"]}>
+      {content.subtitle}
+    </p>
+
+    <p class="text-lead max-w-3xl text-text-secondary">{content.description}</p>
+
+    <!-- Project categories -->
+    {project.categories.length > 0 && (
+      <ul
+        role="list"
+        aria-label={t.labels.categories}
+        class="m-0 flex list-none flex-wrap gap-2 p-0"
+      >
+        {project.categories.map((category) => (
+          <li>
+            <Badge variant="primary" size="sm">
+              {projectCategories[category][locale]}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <!-- Complete technology stack -->
+    {project.technologies.length > 0 && (
+      <ul
+        role="list"
+        aria-label={t.labels.technologies}
+        class="m-0 flex list-none flex-wrap gap-2 p-0"
+      >
+        {project.technologies.map((technology) => (
+          <li>
+            <TechBadge technology={technology} size="md" showIcon={true} />
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <!-- External project actions -->
+    {hasLinks && (
+      <div class="flex flex-wrap gap-3 pt-2">
+        {website && (
+          <Button href={website} target="_blank" variant="primary" size="lg">
+            <Globe size={18} stroke-width={1.75} aria-hidden="true" />
+
+            {t.actions.visitWebsite}
+
+            <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+          </Button>
+        )}
+
+        {github && (
+          <Button href={github} target="_blank" variant="outline" size="lg">
+            <Icon name="mdi:github" class="size-4.5" aria-hidden="true" />
+
+            {t.actions.viewSource}
+          </Button>
+        )}
+
+        {demo && (
+          <Button href={demo} target="_blank" variant="outline" size="lg">
+            <Play size={18} stroke-width={1.75} aria-hidden="true" />
+
+            {t.actions.viewDemo}
+          </Button>
+        )}
+
+        {documentation && (
+          <Button href={documentation} target="_blank" variant="ghost" size="lg">
+            <FileText size={18} stroke-width={1.75} aria-hidden="true" />
+
+            {t.actions.documentation}
+          </Button>
+        )}
+      </div>
+    )}
+  </div>
+
+  <!-- Main project cover -->
+  {showCover && (
+    <figure class="m-0 space-y-3">
+      <div
+        class:list={[
+          "relative isolate aspect-video",
+          "overflow-hidden rounded-panel",
+          "border border-border bg-card",
+          "shadow-card",
+        ]}
+      >
+        {coverImage && cover ? (
+          <Image
+            src={coverImage}
+            alt={cover.alt[locale]}
+            widths={[480, 640, 960, 1280, 1600]}
+            sizes="(min-width: 1280px) 1152px, calc(100vw - 48px)"
+            format="webp"
+            quality={85}
+            loading="eager"
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            class:list={[
+              "project-cover-placeholder",
+              "absolute inset-0",
+              "flex flex-col items-center justify-center",
+              "gap-5 p-6 text-center",
+            ]}
+          >
+            <div
+              aria-hidden="true"
+              class:list={[
+                "flex size-20 items-center justify-center",
+                "rounded-panel border border-primary/20",
+                "bg-primary/10 text-primary-light",
+              ]}
+            >
+              <Monitor size={40} stroke-width={1.25} />
+            </div>
+
+            <p class="text-lg font-medium text-text-primary">{content.title}</p>
+            <p class="text-sm text-text-muted">{t.labels.imagePlaceholder}</p>
+          </div>
+        )}
+      </div>
+
+      {coverImage && cover?.caption && (
+        <figcaption class="text-sm text-text-muted">{cover.caption[locale]}</figcaption>
+      )}
+    </figure>
+  )}
+</div>
+
+<style>
+  .project-cover-placeholder {
+    background-image:
+      radial-gradient(
+        ellipse at 50% 40%,
+        color-mix(in srgb, var(--color-primary) 15%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(to right, rgb(255 255 255 / 2%) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 2%) 1px, transparent 1px);
+
+    background-size:
+      100% 100%,
+      40px 40px,
+      40px 40px;
+  }
+</style>

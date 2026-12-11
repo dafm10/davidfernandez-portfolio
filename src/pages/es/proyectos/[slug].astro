@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ProjectDetailPage from "@components/pages/ProjectDetailPage.astro";
+import { getPublishedProjects } from "@data/projects";
+import type { Project } from "@models/project";
+
+// Generate static routes for published projects.
+export const getStaticPaths = (() => {
+  return getPublishedProjects().map((project) => ({
+    params: {
+      slug: project.slug.es,
+    },
+
+    props: {
+      project,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const locale = "es";
+const content = project.content[locale];
+
+// Resolve page metadata.
+const pageTitle = content.seo?.title ?? content.title;
+const pageDescription = content.seo?.description ?? content.description;
+---
+
+<BaseLayout lang={locale} title={pageTitle} description={pageDescription}>
+  <ProjectDetailPage project={project} locale={locale} />
+</BaseLayout>

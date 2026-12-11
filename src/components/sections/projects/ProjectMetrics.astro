@@ -1,0 +1,59 @@
+---
+import { ChartNoAxesCombined } from "@lucide/astro";
+import Card from "@components/ui/Card.astro";
+import { projectsContent } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import type { ProjectMetric } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  metrics: ProjectMetric[];
+  locale?: Locale;
+  class?: string;
+}
+
+const { metrics, locale = getLocaleFromPath(Astro.url.pathname), class: className } = Astro.props;
+const t = projectsContent[locale];
+const hasMetrics = metrics.length > 0;
+---
+
+{hasMetrics && (
+  <section aria-label={t.labels.impact} class:list={["min-w-0 space-y-6", className]}>
+    <div class="flex items-center gap-3">
+      <ChartNoAxesCombined
+        size={22}
+        stroke-width={1.75}
+        class="text-primary-light"
+        aria-hidden="true"
+      />
+
+      <h2 class="font-display text-xl font-semibold text-text-primary">{t.labels.impact}</h2>
+    </div>
+
+    <dl class:list={["m-0 grid grid-cols-1 gap-4", "sm:grid-cols-2", "lg:grid-cols-3 lg:gap-6"]}>
+      {metrics.map((metric) => (
+        <Card variant="outline" padding="lg" class="h-full">
+          <div class="flex flex-col gap-3">
+            <dt class="order-2 text-sm font-medium text-text-secondary">{metric.label[locale]}</dt>
+
+            <dd
+              class:list={[
+                "order-1 m-0 font-display",
+                "text-3xl font-bold tracking-tight",
+                "text-primary-light sm:text-4xl",
+              ]}
+            >
+              {metric.value}
+            </dd>
+
+            {metric.description && (
+              <dd class="order-3 m-0 text-sm leading-relaxed text-text-muted">
+                {metric.description[locale]}
+              </dd>
+            )}
+          </div>
+        </Card>
+      ))}
+    </dl>
+  </section>
+)}

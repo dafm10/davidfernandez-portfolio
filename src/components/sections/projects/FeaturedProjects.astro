@@ -1,0 +1,90 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import ProjectGrid from "@components/sections/projects/ProjectGrid.astro";
+import Button from "@components/ui/Button.astro";
+import { getFeaturedProjects, getProjectsPath, projectsContent } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  limit?: number;
+  columns?: 1 | 2 | 3;
+  maxTechnologies?: number;
+  showFeatured?: boolean;
+  showExternalLinks?: boolean;
+  showViewAll?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  limit = 4,
+  columns = 2,
+  maxTechnologies = 3,
+  showFeatured = true,
+  showExternalLinks = true,
+  showViewAll = true,
+  id = "featured-projects",
+  class: className,
+} = Astro.props;
+
+const content = projectsContent[locale];
+
+// Normalize the maximum number of featured projects.
+const projectLimit = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 4;
+
+// Retrieve published featured projects.
+const featuredProjects = getFeaturedProjects(projectLimit);
+
+// Resolve the localized project catalog URL.
+const projectsHref = getProjectsPath(locale);
+
+const hasProjects = featuredProjects.length > 0;
+---
+
+{hasProjects && (
+  <Section id={id} background="default" spacing="default" class={className}>
+    <!-- Section heading -->
+    <SectionHeading
+      eyebrow={content.heading.eyebrow}
+      title={content.heading.title}
+      description={content.heading.description}
+      align="left"
+    />
+
+    <div class="flex flex-col gap-10 lg:gap-12">
+      <!-- Featured project collection -->
+      <ProjectGrid
+        id={`${id}-grid`}
+        projects={featuredProjects}
+        locale={locale}
+        columns={columns}
+        gap="md"
+        maxTechnologies={maxTechnologies}
+        showFeatured={showFeatured}
+        showExternalLinks={showExternalLinks}
+        showEmptyState={false}
+      />
+
+      <!-- View all projects action -->
+      {showViewAll && (
+        <div class="flex justify-center">
+          <Button
+            href={projectsHref}
+            variant="outline"
+            size="lg"
+            class="w-full justify-center sm:w-auto"
+          >
+            {content.actions.viewAll}
+
+            <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+    </div>
+  </Section>
+)}

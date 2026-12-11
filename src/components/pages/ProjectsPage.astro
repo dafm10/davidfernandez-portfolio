@@ -1,0 +1,170 @@
+---
+import { ArrowRight, Mail } from "@lucide/astro";
+
+import Section from "@components/common/Section.astro";
+import Breadcrumbs from "@components/common/Breadcrumbs.astro";
+import PageHeading from "@components/common/PageHeading.astro";
+import Card from "@components/ui/Card.astro";
+import Button from "@components/ui/Button.astro";
+import ProjectFilters from "@components/sections/projects/ProjectFilters.astro";
+import ProjectGrid from "@components/sections/projects/ProjectGrid.astro";
+
+import { getPublishedProjects, getProjectsPath, projectsContent } from "@data/projects";
+import { navigation, contactNavigation } from "@data/navigation";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  columns?: 1 | 2 | 3;
+  maxTechnologies?: number;
+  showFilters?: boolean;
+  showFeatured?: boolean;
+  showExternalLinks?: boolean;
+  showCTA?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  columns = 3,
+  maxTechnologies = 3,
+  showFilters = true,
+  showFeatured = true,
+  showExternalLinks = true,
+  showCTA = true,
+  class: className,
+} = Astro.props;
+
+const content = projectsContent[locale];
+
+// Retrieve published projects.
+const publishedProjects = getPublishedProjects();
+const hasProjects = publishedProjects.length > 0;
+
+// Shared identifier for filters and grid.
+const gridId = "all-projects-grid";
+
+// Resolve localized navigation.
+const homeItem = navigation.find((item) => item.id === "home");
+const projectsItem = navigation.find((item) => item.id === "projects");
+const projectsHref = getProjectsPath(locale);
+const contactHref = contactNavigation.href[locale];
+
+// Build localized breadcrumbs.
+const breadcrumbs = [
+  {
+    label: homeItem?.label[locale] ?? (locale === "es" ? "Inicio" : "Home"),
+    href: homeItem?.href[locale] ?? (locale === "es" ? "/es/" : "/"),
+  },
+  {
+    label: projectsItem?.label[locale] ?? content.page.title,
+    href: projectsHref,
+  },
+];
+---
+
+<!-- Page introduction -->
+<Section
+  id="projects-page"
+  background="default"
+  spacing="compact"
+  class={["border-b border-border", className].filter(Boolean).join(" ")}
+>
+  <div class="flex flex-col gap-8 lg:gap-10">
+    <Breadcrumbs items={breadcrumbs} locale={locale} />
+
+    <PageHeading
+      eyebrow={content.page.heading.eyebrow}
+      title={content.page.heading.title}
+      description={content.page.heading.description}
+    />
+  </div>
+</Section>
+
+<!-- Project catalog -->
+<Section id="project-catalog" background="default" spacing="default">
+  <div class="flex min-w-0 flex-col gap-8 lg:gap-10">
+    <!-- Interactive category filters -->
+    {showFilters && hasProjects && (
+      <ProjectFilters
+        projects={publishedProjects}
+        locale={locale}
+        targetId={gridId}
+        showCounts={true}
+        showResultCount={true}
+        showClearButton={true}
+      />
+    )}
+
+    <!-- Published project collection -->
+    <ProjectGrid
+      id={gridId}
+      projects={publishedProjects}
+      locale={locale}
+      columns={columns}
+      gap="md"
+      maxTechnologies={maxTechnologies}
+      showFeatured={showFeatured}
+      showExternalLinks={showExternalLinks}
+      showEmptyState={true}
+    />
+  </div>
+</Section>
+
+<!-- Professional contact CTA -->
+{showCTA && (
+  <Section id="projects-contact" background="surface" spacing="compact">
+    <Card as="section" variant="outline" padding="none" class="relative isolate overflow-hidden">
+      <div aria-hidden="true" class="projects-cta-glow absolute inset-0 -z-10" />
+
+      <div
+        class:list={[
+          "mx-auto flex max-w-3xl flex-col",
+          "items-center gap-6 text-center",
+          "px-6 py-12",
+          "sm:px-10 sm:py-14",
+          "lg:px-16 lg:py-16",
+        ]}
+      >
+        <div
+          aria-hidden="true"
+          class:list={[
+            "flex size-14 items-center justify-center",
+            "rounded-card border border-primary/20",
+            "bg-primary/10 text-primary-light",
+          ]}
+        >
+          <Mail size={26} stroke-width={1.5} />
+        </div>
+
+        <div class="space-y-4">
+          <h2 class="text-section-title">{content.cta.title}</h2>
+
+          <p class="text-lead text-text-secondary">{content.cta.description}</p>
+        </div>
+
+        <Button
+          href={contactHref}
+          variant="primary"
+          size="lg"
+          class="w-full justify-center sm:w-auto"
+        >
+          {content.cta.action}
+
+          <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
+        </Button>
+      </div>
+    </Card>
+  </Section>
+)}
+
+<style>
+  .projects-cta-glow {
+    background: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      transparent 70%
+    );
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+import { ArrowUpRight, List, BriefcaseBusiness } from "@lucide/astro";
+import Card from "@components/ui/Card.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+import Badge from "@components/ui/Badge.astro";
+
+import {
+  getCaseStudySections,
+  projectCategories,
+  projectStatuses,
+  projectsContent,
+} from "@data/projects";
+
+import type { Locale } from "@data/navigation";
+import type { Project } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  project: Project;
+  locale?: Locale;
+  showTableOfContents?: boolean;
+  class?: string;
+}
+
+const {
+  project,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showTableOfContents = true,
+  class: className,
+} = Astro.props;
+
+const content = project.content[locale];
+const t = projectsContent[locale];
+const sections = getCaseStudySections(project, locale);
+const period = project.period;
+const periodLabel = period ? `${period.start} — ${period.end ?? t.labels.ongoing}` : undefined;
+---
+
+<aside aria-label={t.labels.projectDetails} class:list={["min-w-0 space-y-6", className]}>
+  <!-- Project information -->
+  <Card variant="outline" padding="md" class="space-y-6">
+    <div class="flex items-center gap-3">
+      <BriefcaseBusiness
+        size={20}
+        stroke-width={1.75}
+        class="text-primary-light"
+        aria-hidden="true"
+      />
+
+      <h2 class="font-display text-lg font-semibold text-text-primary">
+        {t.labels.projectDetails}
+      </h2>
+    </div>
+
+    <dl class="m-0 space-y-5">
+      <!-- Project role -->
+      <div class="space-y-2 border-t border-border pt-4">
+        <dt class="text-xs font-medium text-text-muted">{t.labels.role}</dt>
+        <dd class="m-0 text-sm font-medium text-text-primary">{content.role}</dd>
+      </div>
+
+      <!-- Company -->
+      {project.company && (
+        <div class="space-y-2 border-t border-border pt-4">
+          <dt class="text-xs font-medium text-text-muted">{t.labels.company}</dt>
+          <dd class="m-0 text-sm text-text-primary">{project.company}</dd>
+        </div>
+      )}
+
+      <!-- Project period -->
+      {periodLabel && (
+        <div class="space-y-2 border-t border-border pt-4">
+          <dt class="text-xs font-medium text-text-muted">{t.labels.period}</dt>
+          <dd class="m-0 text-sm text-text-primary">{periodLabel}</dd>
+        </div>
+      )}
+
+      <!-- Project status -->
+      <div class="space-y-2 border-t border-border pt-4">
+        <dt class="text-xs font-medium text-text-muted">{t.labels.status}</dt>
+        <dd class="m-0">
+          <StatusBadge
+            status={project.status}
+            label={projectStatuses[project.status][locale]}
+            pulse={false}
+          />
+        </dd>
+      </div>
+
+      <!-- Project categories -->
+      {project.categories.length > 0 && (
+        <div class="space-y-2 border-t border-border pt-4">
+          <dt class="text-xs font-medium text-text-muted">{t.labels.categories}</dt>
+          <dd class="m-0 flex flex-wrap gap-2">
+            {project.categories.map((category) => (
+              <Badge variant="outline" size="sm">
+                {projectCategories[category][locale]}
+              </Badge>
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
+
+    <!-- Website shortcut -->
+    {project.links?.website && (
+      <div class="border-t border-border pt-4">
+        <a
+          href={project.links.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          class:list={[
+            "inline-flex items-center gap-2",
+            "text-sm font-medium text-primary-light",
+            "transition-default hover:text-text-primary",
+          ]}
+        >
+          {t.actions.visitWebsite}
+
+          <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+        </a>
+      </div>
+    )}
+  </Card>
+
+  <!-- Table of contents -->
+  {showTableOfContents && sections.length > 0 && (
+    <Card variant="outline" padding="md" class="space-y-5">
+      <div class="flex items-center gap-3">
+        <List size={20} stroke-width={1.75} class="text-primary-light" aria-hidden="true" />
+        <h2 class="font-display text-lg font-semibold text-text-primary">{t.labels.onThisPage}</h2>
+      </div>
+
+      <nav aria-label={t.labels.onThisPage}>
+        <ul role="list" class="m-0 list-none space-y-1 p-0">
+          {sections.map((section) => (
+            <li>
+              <a
+                href={`#${section.id}`}
+                class:list={[
+                  "block rounded-button px-3 py-2",
+                  "text-sm text-text-secondary",
+                  "transition-default",
+                  "hover:bg-primary/5",
+                  "hover:text-primary-light",
+                ]}
+              >
+                {section.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </Card>
+  )}
+</aside>
