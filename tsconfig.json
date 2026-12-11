@@ -12,7 +12,7 @@
       "@styles/*": ["./src/styles/*"],
       "@assets/*": ["./src/assets/*"],
       "@i18n/*": ["./src/i18n/*"],
-      "@types/*": ["./src/types/*"]
+      "@models/*": ["./src/types/*"]
     },
     "jsx": "react-jsx",
     "jsxImportSource": "react"

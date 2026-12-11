@@ -1,0 +1,143 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import Button from "@components/ui/Button.astro";
+import ProjectHeader from "@components/sections/projects/ProjectHeader.astro";
+import ProjectMetrics from "@components/sections/projects/ProjectMetrics.astro";
+import ProjectCaseStudy from "@components/sections/projects/ProjectCaseStudy.astro";
+import ProjectSidebar from "@components/sections/projects/ProjectSidebar.astro";
+import ProjectGallery from "@components/sections/projects/ProjectGallery.astro";
+import ProjectGrid from "@components/sections/projects/ProjectGrid.astro";
+import { getRelatedProjects, getProjectsPath, projectsContent } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import type { Project } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+import { getProjectImage } from "../../utils/projectImages";
+
+interface Props {
+  project: Project;
+  locale?: Locale;
+  showCover?: boolean;
+  showMetrics?: boolean;
+  showSidebar?: boolean;
+  showGallery?: boolean;
+  showRelated?: boolean;
+  relatedLimit?: number;
+  class?: string;
+}
+
+const {
+  project,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showCover = true,
+  showMetrics = true,
+  showSidebar = true,
+  showGallery = true,
+  showRelated = true,
+  relatedLimit = 3,
+  class: className,
+} = Astro.props;
+
+const t = projectsContent[locale];
+const metrics = project.metrics ?? [];
+const projectsHref = getProjectsPath(locale);
+const normalizedRelatedLimit = Number.isFinite(relatedLimit)
+  ? Math.max(0, Math.floor(relatedLimit))
+  : 3;
+
+const relatedProjects = showRelated ? getRelatedProjects(project, normalizedRelatedLimit) : [];
+const hasGallery =
+  showGallery && (project.images?.gallery ?? []).some((item) => Boolean(getProjectImage(item.src)));
+const hasRelatedProjects = relatedProjects.length > 0;
+---
+
+<!-- Project introduction -->
+<Section id="project-header" background="default" spacing="compact" class={className}>
+  <ProjectHeader project={project} locale={locale} showCover={showCover} />
+</Section>
+
+<!-- Quantifiable project impact -->
+{showMetrics && metrics.length > 0 && (
+  <Section
+    id="project-impact"
+    background="default"
+    spacing="compact"
+    class="border-b border-border"
+  >
+    <ProjectMetrics metrics={metrics} locale={locale} />
+  </Section>
+)}
+
+<!-- Main case study -->
+<Section id="project-case-study" background="default" spacing="default">
+  <div
+    class:list={[
+      "grid min-w-0 grid-cols-1",
+      "items-start gap-10 lg:gap-12 xl:gap-16",
+      showSidebar && "lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]",
+    ]}
+  >
+    <!-- Main project narrative -->
+    <ProjectCaseStudy project={project} locale={locale} />
+
+    <!-- Project information and navigation -->
+    {showSidebar && (
+      <div class="min-w-0 lg:self-stretch">
+        <ProjectSidebar
+          project={project}
+          locale={locale}
+          showTableOfContents={true}
+          class="lg:sticky lg:top-28"
+        />
+      </div>
+    )}
+  </div>
+</Section>
+
+<!-- Project screenshots -->
+{hasGallery && (
+  <Section background="surface" spacing="default">
+    <ProjectGallery project={project} locale={locale} />
+  </Section>
+)}
+
+<!-- Related projects -->
+{hasRelatedProjects && (
+  <Section
+    id="related-projects"
+    background="surface"
+    spacing="default"
+    class="border-t border-border"
+  >
+    <SectionHeading title={t.labels.related} align="left" />
+
+    <ProjectGrid
+      id="related-projects-grid"
+      projects={relatedProjects}
+      locale={locale}
+      columns={3}
+      gap="sm"
+      maxTechnologies={3}
+      showFeatured={false}
+      showExternalLinks={false}
+      showEmptyState={false}
+    />
+  </Section>
+)}
+
+<!-- Back to the project catalog -->
+<Section
+  id="project-navigation"
+  background="default"
+  spacing="compact"
+  class="border-t border-border"
+>
+  <div class="flex justify-center">
+    <Button href={projectsHref} variant="outline" size="lg" class="w-full justify-center sm:w-auto">
+      <ArrowLeft size={18} stroke-width={1.75} aria-hidden="true" />
+
+      {t.actions.backToProjects}
+    </Button>
+  </div>
+</Section>

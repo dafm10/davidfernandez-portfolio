@@ -1,0 +1,676 @@
+---
+import { Image } from "astro:assets";
+import { Maximize2, ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "@lucide/astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import { projectsContent } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import type { Project } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+import { getProjectImage } from "../../../utils/projectImages";
+
+interface Props {
+  project: Project;
+  locale?: Locale;
+  class?: string;
+}
+
+const { project, locale = getLocaleFromPath(Astro.url.pathname), class: className } = Astro.props;
+const t = projectsContent[locale];
+
+// Resolve existing gallery images.
+const gallery = (project.images?.gallery ?? []).flatMap((item) => {
+  const image = getProjectImage(item.src);
+  return image ? [{ ...item, image }] : [];
+});
+---
+
+{gallery.length > 0 && (
+  <section
+    id="project-gallery"
+    aria-label={t.labels.gallery}
+    class:list={["min-w-0 scroll-mt-28", className]}
+  >
+    <SectionHeading title={t.labels.gallery} align="left" />
+
+    <project-lightbox
+      class="block"
+      data-counter-template={t.lightbox.counter}
+      data-zoom-in-label={t.lightbox.zoomIn}
+      data-zoom-out-label={t.lightbox.zoomOut}
+    >
+      {/* Gallery grid */}
+      <div
+        class:list={["grid min-w-0 grid-cols-1", "items-start gap-6", "md:grid-cols-2 lg:gap-8"]}
+      >
+        {gallery.map((item, index) => (
+          <figure class="m-0 flex min-w-0 flex-col gap-4">
+            <a
+              href={item.image.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-gallery-trigger
+              data-gallery-index={index}
+              data-image-src={item.image.src}
+              data-image-alt={item.alt[locale]}
+              data-image-caption={item.caption?.[locale] ?? ""}
+              data-image-width={item.image.width}
+              aria-label={`${t.lightbox.open}: ${item.alt[locale]}`}
+              class:list={[
+                "gallery-image-container group",
+                "relative isolate",
+                "flex items-center justify-center",
+                "h-100 sm:h-120 lg:h-140",
+                "overflow-hidden rounded-card",
+                "border border-border bg-card",
+                "p-4 sm:p-6",
+                "transition-default",
+                "hover:border-primary/50",
+                "focus-visible:ring-2",
+                "focus-visible:ring-primary",
+              ]}
+            >
+              <Image
+                src={item.image}
+                alt={item.alt[locale]}
+                widths={[320, 480, 640, 960, 1280]}
+                sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, calc(100vw - 48px)"
+                format="webp"
+                quality={85}
+                loading="lazy"
+                decoding="async"
+                class="gallery-image"
+              />
+
+              {/*  Expand indicator */}
+              <span
+                aria-hidden="true"
+                class:list={[
+                  "absolute top-4 right-4 z-10",
+                  "flex size-10 items-center justify-center",
+                  "rounded-button border border-border",
+                  "bg-background/90 text-text-primary",
+                  "backdrop-blur-sm",
+                  "transition-default",
+                  "group-hover:border-primary",
+                  "group-hover:text-primary-light",
+                ]}
+              >
+                <Maximize2 size={18} stroke-width={1.75} />
+              </span>
+            </a>
+
+            {item.caption && (
+              <figcaption class="px-2 text-center text-sm leading-relaxed text-text-muted">
+                {item.caption[locale]}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+
+      {/* Native lightbox dialog */}
+      <dialog data-lightbox-dialog aria-label={t.labels.gallery} class="lightbox-dialog">
+        <div class="lightbox-shell">
+          {/* Toolbar */}
+          <div class="lightbox-toolbar">
+            <p
+              data-lightbox-counter
+              aria-live="polite"
+              aria-atomic="true"
+              class="text-sm text-text-secondary"
+            />
+
+            <div class="flex items-center gap-2">
+              {/* Zoom control */}
+              <button
+                type="button"
+                data-lightbox-zoom
+                aria-label={t.lightbox.zoomIn}
+                aria-pressed="false"
+                title={t.lightbox.zoomIn}
+                class="lightbox-control lightbox-zoom"
+              >
+                <span data-zoom-in-icon>
+                  <ZoomIn size={20} stroke-width={1.75} />
+                </span>
+
+                <span data-zoom-out-icon hidden>
+                  <ZoomOut size={20} stroke-width={1.75} />
+                </span>
+
+                <span data-zoom-label class="hidden sm:inline">
+                  {t.lightbox.zoomIn}
+                </span>
+              </button>
+
+              {/* Close control */}
+              <button
+                type="button"
+                data-lightbox-close
+                aria-label={t.lightbox.close}
+                title={t.lightbox.close}
+                class="lightbox-control"
+              >
+                <X size={22} stroke-width={1.75} />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable image viewport */}
+          <div data-lightbox-viewport class="lightbox-viewport">
+            <div class="lightbox-image-stage">
+              {/* Native image preserves original resolution */}
+              <img data-lightbox-image class="lightbox-image" alt="" decoding="async" />
+            </div>
+          </div>
+
+          {/* Navigation and caption */}
+          <div class="lightbox-footer">
+            <button
+              type="button"
+              data-lightbox-previous
+              aria-label={t.lightbox.previous}
+              title={t.lightbox.previous}
+              class="lightbox-control"
+              disabled={gallery.length <= 1}
+            >
+              <ChevronLeft size={24} stroke-width={1.75} />
+            </button>
+
+            <p
+              data-lightbox-caption
+              aria-live="polite"
+              class="min-w-0 flex-1 text-center text-sm leading-relaxed text-text-secondary"
+            />
+
+            <button
+              type="button"
+              data-lightbox-next
+              aria-label={t.lightbox.next}
+              title={t.lightbox.next}
+              class="lightbox-control"
+              disabled={gallery.length <= 1}
+            >
+              <ChevronRight size={24} stroke-width={1.75} />
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </project-lightbox>
+  </section>
+)}
+
+<style>
+  /* Gallery thumbnails */
+
+  .gallery-image-container {
+    cursor: zoom-in;
+
+    background-image: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--color-primary) 5%, transparent),
+      transparent 75%
+    );
+  }
+
+  .gallery-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  /* Lightbox dialog */
+
+  .lightbox-dialog {
+    position: fixed;
+    inset: 0;
+
+    width: calc(100vw - 2rem);
+    max-width: 1440px;
+
+    height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 2rem);
+
+    margin: auto;
+    padding: 0;
+
+    overflow: hidden;
+
+    color: var(--color-text-primary);
+    background: var(--color-background);
+
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+  }
+
+  .lightbox-dialog::backdrop {
+    background: rgb(0 0 0 / 90%);
+    backdrop-filter: blur(10px);
+  }
+
+  .lightbox-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Toolbar and footer */
+
+  .lightbox-toolbar,
+  .lightbox-footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    flex-shrink: 0;
+
+    padding: 1rem;
+
+    background: var(--color-surface);
+  }
+
+  .lightbox-toolbar {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .lightbox-footer {
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Image viewport */
+
+  .lightbox-viewport {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    background: var(--color-card);
+  }
+
+  .lightbox-image-stage {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+    padding: 1.5rem;
+  }
+
+  .lightbox-image {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    object-fit: contain;
+
+    cursor: zoom-in;
+  }
+
+  /* Original image size */
+
+  .lightbox-viewport[data-zoomed="true"] .lightbox-image-stage {
+    display: block;
+
+    width: max-content;
+    height: auto;
+
+    min-width: 100%;
+    min-height: 100%;
+  }
+
+  .lightbox-viewport[data-zoomed="true"] .lightbox-image {
+    width: var(--original-image-width, auto);
+    height: auto;
+
+    max-width: none;
+    max-height: none;
+
+    margin-inline: auto;
+
+    cursor: zoom-out;
+  }
+
+  /* Lightbox controls */
+
+  .lightbox-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    gap: 0.5rem;
+
+    min-width: 44px;
+    min-height: 44px;
+
+    padding: 0.625rem;
+
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+
+    color: var(--color-text-primary);
+    background: var(--color-card);
+
+    cursor: pointer;
+
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .lightbox-control:hover:not(:disabled) {
+    color: var(--color-primary-light);
+    border-color: var(--color-primary);
+  }
+
+  .lightbox-control:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .lightbox-control:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .lightbox-zoom {
+    font-size: 0.875rem;
+  }
+
+  [data-zoom-in-icon][hidden],
+  [data-zoom-out-icon][hidden] {
+    display: none;
+  }
+
+  /* Mobile layout */
+
+  @media (max-width: 639px) {
+    .lightbox-dialog {
+      width: calc(100vw - 1rem);
+      height: calc(100dvh - 1rem);
+      max-height: calc(100dvh - 1rem);
+
+      border-radius: 0.75rem;
+    }
+
+    .lightbox-toolbar,
+    .lightbox-footer {
+      gap: 0.5rem;
+      padding: 0.75rem;
+    }
+
+    .lightbox-image-stage {
+      padding: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox-control {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  class ProjectLightbox extends HTMLElement {
+    private controller?: AbortController;
+    private dialog: HTMLDialogElement | null = null;
+    private image: HTMLImageElement | null = null;
+    private viewport: HTMLElement | null = null;
+    private caption: HTMLElement | null = null;
+    private counter: HTMLElement | null = null;
+    private zoomButton: HTMLButtonElement | null = null;
+    private triggers: HTMLAnchorElement[] = [];
+    private activeIndex = 0;
+    private zoomed = false;
+    private lastTrigger: HTMLAnchorElement | null = null;
+    private previousBodyOverflow: string | null = null;
+
+    connectedCallback(): void {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+
+      // Resolve component elements.
+      this.dialog = this.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
+      this.image = this.querySelector<HTMLImageElement>("[data-lightbox-image]");
+      this.viewport = this.querySelector<HTMLElement>("[data-lightbox-viewport]");
+      this.caption = this.querySelector<HTMLElement>("[data-lightbox-caption]");
+      this.counter = this.querySelector<HTMLElement>("[data-lightbox-counter]");
+      this.zoomButton = this.querySelector<HTMLButtonElement>("[data-lightbox-zoom]");
+      this.triggers = Array.from(
+        this.querySelectorAll<HTMLAnchorElement>("[data-gallery-trigger]"),
+      );
+
+      if (
+        !this.dialog ||
+        !this.image ||
+        !this.viewport ||
+        typeof this.dialog.showModal !== "function"
+      ) {
+        return;
+      }
+
+      // Open gallery image.
+      this.triggers.forEach((trigger, index) => {
+        trigger.addEventListener(
+          "click",
+          (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+
+            event.preventDefault();
+            this.lastTrigger = trigger;
+            this.openImage(index);
+          },
+          { signal },
+        );
+      });
+
+      // Previous image.
+      this.querySelector<HTMLButtonElement>("[data-lightbox-previous]")?.addEventListener(
+        "click",
+        () => this.navigate(-1),
+        { signal },
+      );
+
+      // Next image.
+      this.querySelector<HTMLButtonElement>("[data-lightbox-next]")?.addEventListener(
+        "click",
+        () => this.navigate(1),
+        { signal },
+      );
+
+      // Close dialog.
+      this.querySelector<HTMLButtonElement>("[data-lightbox-close]")?.addEventListener(
+        "click",
+        () => this.dialog?.close(),
+        { signal },
+      );
+
+      // Zoom controls.
+      this.zoomButton?.addEventListener("click", () => this.setZoom(!this.zoomed), { signal });
+
+      this.image.addEventListener("click", () => this.setZoom(!this.zoomed), { signal });
+
+      // Keyboard navigation.
+      this.dialog.addEventListener(
+        "keydown",
+        (event) => {
+          if (this.zoomed) return;
+
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+
+            this.navigate(-1);
+          }
+
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+
+            this.navigate(1);
+          }
+        },
+        { signal },
+      );
+
+      // Close when clicking outside the dialog.
+      this.dialog.addEventListener(
+        "click",
+        (event) => {
+          if (event.target === this.dialog) {
+            this.dialog?.close();
+          }
+        },
+        { signal },
+      );
+
+      // Restore state when the dialog closes.
+      this.dialog.addEventListener("close", () => this.resetDialog(), { signal });
+    }
+
+    private openImage(index: number): void {
+      if (!this.dialog) return;
+
+      this.showImage(index);
+
+      if (!this.dialog.open) {
+        this.dialog.showModal();
+        this.previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        this.querySelector<HTMLButtonElement>("[data-lightbox-close]")?.focus();
+      }
+    }
+
+    private showImage(index: number): void {
+      if (!this.image || !this.triggers.length) {
+        return;
+      }
+
+      const total = this.triggers.length;
+
+      // Circular navigation.
+      this.activeIndex = ((index % total) + total) % total;
+      const trigger = this.triggers[this.activeIndex];
+
+      if (!trigger) return;
+
+      const { imageSrc, imageAlt, imageCaption, imageWidth } = trigger.dataset;
+
+      if (!imageSrc) return;
+
+      // Use original source instead of the thumbnail.
+      this.image.src = imageSrc;
+      this.image.alt = imageAlt ?? "";
+      this.image.style.setProperty(
+        "--original-image-width",
+        imageWidth ? `${imageWidth}px` : "auto",
+      );
+
+      if (this.caption) {
+        this.caption.textContent = imageCaption || imageAlt || "";
+      }
+
+      if (this.counter) {
+        const template = this.dataset.counterTemplate ?? "{current} of {total}";
+
+        this.counter.textContent = template
+          .replace("{current}", String(this.activeIndex + 1))
+          .replace("{total}", String(total));
+      }
+
+      this.setZoom(false);
+    }
+
+    private navigate(direction: number): void {
+      if (this.triggers.length <= 1) return;
+
+      this.showImage(this.activeIndex + direction);
+    }
+
+    private setZoom(value: boolean): void {
+      this.zoomed = value;
+
+      if (this.viewport) {
+        this.viewport.dataset.zoomed = String(value);
+
+        this.viewport.scrollTop = 0;
+        this.viewport.scrollLeft = 0;
+      }
+
+      const label = value
+        ? (this.dataset.zoomOutLabel ?? "Fit to screen")
+        : (this.dataset.zoomInLabel ?? "Original size");
+
+      this.zoomButton?.setAttribute("aria-label", label);
+      this.zoomButton?.setAttribute("title", label);
+      this.zoomButton?.setAttribute("aria-pressed", String(value));
+      const zoomLabel = this.querySelector<HTMLElement>("[data-zoom-label]");
+
+      if (zoomLabel) {
+        zoomLabel.textContent = label;
+      }
+
+      const zoomInIcon = this.querySelector<HTMLElement>("[data-zoom-in-icon]");
+      const zoomOutIcon = this.querySelector<HTMLElement>("[data-zoom-out-icon]");
+
+      if (zoomInIcon) {
+        zoomInIcon.hidden = value;
+      }
+
+      if (zoomOutIcon) {
+        zoomOutIcon.hidden = !value;
+      }
+    }
+
+    private resetDialog(): void {
+      this.setZoom(false);
+      this.restoreBodyScroll();
+      this.lastTrigger?.focus({
+        preventScroll: true,
+      });
+
+      this.lastTrigger = null;
+    }
+
+    private restoreBodyScroll(): void {
+      if (this.previousBodyOverflow !== null) {
+        document.body.style.overflow = this.previousBodyOverflow;
+        this.previousBodyOverflow = null;
+      }
+    }
+
+    disconnectedCallback(): void {
+      this.controller?.abort();
+      this.controller = undefined;
+
+      if (this.dialog?.open) {
+        this.dialog.close();
+      }
+
+      this.restoreBodyScroll();
+    }
+  }
+
+  if (!customElements.get("project-lightbox")) {
+    customElements.define("project-lightbox", ProjectLightbox);
+  }
+</script>

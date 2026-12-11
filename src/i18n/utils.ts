@@ -1,52 +1,106 @@
 import { navigation, contactNavigation } from "@data/navigation";
+
 import type { Locale } from "@data/navigation";
 
-// All available localized navigation routes
+import { getProjectBySlug, getProjectPath, getProjectsPath } from "@data/projects";
+
+// Static localized routes.
 const localizedRoutes = [...navigation, contactNavigation];
 
-// Normalize URL paths
+// Normalize paths for route comparison.
 export function normalizePath(path: string): string {
-  return path.replace(/\/+$/, "") || "/";
+  const normalized = `/${path.replace(/^\/+/, "")}`;
+
+  return normalized.replace(/\/+$/, "") || "/";
 }
 
-// Detect the locale from the current URL
-export function getLocaleFromPath(path: string): Locale {
-  const normalizedPath = normalizePath(path);
+// Detect the locale from a pathname.
+export function getLocaleFromPath(pathname: string): Locale {
+  const path = normalizePath(pathname);
 
-  return normalizedPath === "/es" || normalizedPath.startsWith("/es/") ? "es" : "en";
+  return path === "/es" || path.startsWith("/es/") ? "es" : "en";
 }
 
-// Find the equivalent route in the target language
-export function getLocalizedPath(pathname: string, targetLocale: Locale): string {
+// Resolve the equivalent localized project route.
+function getLocalizedProjectPath(
+  pathname: string,
+  currentLocale: Locale,
+  targetLocale: Locale,
+): string | undefined {
   const currentPath = normalizePath(pathname);
-  const currentLocale = getLocaleFromPath(currentPath);
 
-  if (currentLocale === targetLocale) {
-    return pathname;
+  const projectsBasePath = normalizePath(getProjectsPath(currentLocale));
+
+  const projectPrefix = `${projectsBasePath}/`;
+
+  // Only process project detail routes.
+  if (!currentPath.startsWith(projectPrefix)) {
+    return undefined;
   }
 
-  const matchedRoute = localizedRoutes.find(
-    (route) => normalizePath(route.href[currentLocale]) === currentPath,
+  // Extract the project slug.
+  const slug = currentPath.slice(projectPrefix.length);
+
+  // Project detail routes must contain one slug.
+  if (!slug || slug.includes("/")) {
+    return undefined;
+  }
+
+  // Find the project using its current locale.
+  const project = getProjectBySlug(slug, currentLocale);
+
+  if (!project) {
+    return undefined;
+  }
+
+  // Generate the translated project path.
+  return getProjectPath(project, targetLocale);
+}
+
+// Resolve the equivalent URL in another language.
+export function getLocalizedPath(pathname: string, targetLocale: Locale): string {
+  const currentLocale = getLocaleFromPath(pathname);
+
+  const currentPath = normalizePath(pathname);
+
+  // Preserve the current route when the locale matches.
+  if (currentLocale === targetLocale) {
+    return `/${pathname.replace(/^\/+/, "")}`;
+  }
+
+  // Resolve static routes first.
+  const matchingRoute = localizedRoutes.find(
+    (item) => normalizePath(item.href[currentLocale]) === currentPath,
   );
 
-  if (matchedRoute) {
-    return matchedRoute.href[targetLocale];
+  if (matchingRoute) {
+    const targetPath = matchingRoute.href[targetLocale];
+
+    return `/${targetPath.replace(/^\/+/, "")}`;
   }
 
-  // Fallback to the localized home page
+  // Resolve dynamic project routes.
+  const localizedProjectPath = getLocalizedProjectPath(pathname, currentLocale, targetLocale);
+
+  if (localizedProjectPath) {
+    return localizedProjectPath;
+  }
+
+  // Fall back to the localized home page.
   return targetLocale === "es" ? "/es/" : "/";
 }
 
-// Determines whether a navigation link is active.
+// Determine whether a navigation item is active.
 export function isActivePath(pathname: string, href: string): boolean {
   const currentPath = normalizePath(pathname);
+
   const targetPath = normalizePath(href);
 
-  // Home pages require an exact match.
+  // Home links require an exact match.
   if (targetPath === "/" || targetPath === "/es") {
     return currentPath === targetPath;
   }
 
-  // Match the current page or nested pages.
+  // Match the route and its descendants.
   return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
 }

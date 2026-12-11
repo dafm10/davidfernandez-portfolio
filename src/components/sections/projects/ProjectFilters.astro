@@ -1,0 +1,323 @@
+---
+import { ListFilter, RotateCcw } from "@lucide/astro";
+import { projectCategories, projectsContent } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import type { Project, ProjectCategory } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  projects: Project[];
+  locale?: Locale;
+  targetId?: string;
+  showCounts?: boolean;
+  showResultCount?: boolean;
+  showClearButton?: boolean;
+  class?: string;
+}
+
+const {
+  projects,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  targetId = "all-projects-grid",
+  showCounts = true,
+  showResultCount = true,
+  showClearButton = true,
+  class: className,
+} = Astro.props;
+
+const t = projectsContent[locale];
+
+// Extract unique categories from the provided projects.
+const availableCategories = [...new Set(projects.flatMap((project) => project.categories))];
+
+// Calculate the number of projects per category.
+function getCategoryCount(category: ProjectCategory): number {
+  return projects.filter((project) => project.categories.includes(category)).length;
+}
+
+// Build filter configuration.
+const filters = [
+  {
+    id: "all",
+    label: t.filters.all,
+    count: projects.length,
+  },
+
+  ...availableCategories.map((category) => ({
+    id: category,
+    label: projectCategories[category][locale],
+    count: getCategoryCount(category),
+  })),
+];
+
+// Initial result count.
+const initialCount = t.filters.showing
+  .replace("{visible}", String(projects.length))
+  .replace("{total}", String(projects.length));
+---
+
+<project-filters
+  hidden
+  data-target-id={targetId}
+  data-count-template={t.filters.showing}
+  class:list={["block min-w-0", className]}
+>
+  <div class="flex flex-col gap-5">
+    <!-- Filter group heading -->
+    <div class="flex items-center gap-2">
+      <ListFilter size={18} stroke-width={1.75} class="text-primary-light" aria-hidden="true" />
+
+      <p class="text-sm font-medium text-text-primary">{t.filters.label}</p>
+    </div>
+
+    <!-- Category filters -->
+    <div role="group" aria-label={t.filters.label} class="flex flex-wrap items-center gap-2.5">
+      {filters.map((filter) => (
+        <button
+          type="button"
+          data-project-filter={filter.id}
+          aria-pressed={filter.id === "all"}
+          aria-controls={targetId}
+          class:list={[
+            "filter-button",
+            "inline-flex min-h-10 items-center gap-2",
+            "rounded-full border px-4 py-2",
+            "text-sm font-medium",
+            "transition-default",
+            "focus-visible:ring-2",
+            "focus-visible:ring-primary",
+            "focus-visible:ring-offset-2",
+            "focus-visible:ring-offset-background",
+          ]}
+        >
+          <span>{filter.label}</span>
+
+          {showCounts && <span class="filter-count text-xs tabular-nums">{filter.count}</span>}
+        </button>
+      ))}
+    </div>
+
+    <!-- Results and reset action -->
+    {(showResultCount || showClearButton) && (
+      <div
+        class:list={[
+          "flex flex-wrap items-center gap-3",
+          "justify-between",
+          "border-t border-border pt-4",
+        ]}
+      >
+        {showResultCount && (
+          <p
+            data-project-result-count
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            class="text-sm text-text-muted"
+          >
+            {initialCount}
+          </p>
+        )}
+
+        {showClearButton && (
+          <button
+            type="button"
+            data-project-filter-clear
+            aria-controls={targetId}
+            hidden
+            class:list={[
+              "clear-button",
+              "ml-auto inline-flex items-center gap-2",
+              "rounded-button px-2 py-1",
+              "text-sm font-medium text-text-muted",
+              "transition-default",
+              "hover:text-primary-light",
+              "focus-visible:ring-2",
+              "focus-visible:ring-primary",
+            ]}
+          >
+            <RotateCcw size={15} stroke-width={1.75} aria-hidden="true" />
+
+            {t.filters.clear}
+          </button>
+        )}
+      </div>
+    )}
+  </div>
+</project-filters>
+
+<style>
+  project-filters[hidden],
+  .clear-button[hidden] {
+    display: none;
+  }
+
+  .filter-button {
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border-color: var(--color-border);
+  }
+
+  .filter-button:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-primary-light);
+  }
+
+  .filter-button[aria-pressed="true"] {
+    color: #fff;
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+  }
+
+  .filter-count {
+    padding: 0.125rem 0.375rem;
+    border-radius: 9999px;
+
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .filter-button[aria-pressed="true"] .filter-count {
+    background: rgb(255 255 255 / 15%);
+  }
+
+  .clear-button {
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  class ProjectFilters extends HTMLElement {
+    private controller?: AbortController;
+    private grid: HTMLElement | null = null;
+    private projectList: HTMLElement | null = null;
+    private emptyState: HTMLElement | null = null;
+    private resultCount: HTMLElement | null = null;
+    private clearButton: HTMLButtonElement | null = null;
+    private buttons: HTMLButtonElement[] = [];
+    private items: HTMLElement[] = [];
+    private activeFilter = "all";
+
+    connectedCallback(): void {
+      // Prevent duplicate event listeners.
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      this.hidden = true;
+      const targetId = this.dataset.targetId;
+
+      if (!targetId) return;
+      this.grid = document.getElementById(targetId);
+
+      if (!this.grid) return;
+
+      // Resolve the elements controlled by this instance.
+      this.projectList = this.grid.querySelector<HTMLElement>("[data-project-list]");
+      this.emptyState = this.grid.querySelector<HTMLElement>("[data-project-empty]");
+
+      if (!this.projectList) return;
+
+      this.items = Array.from(
+        this.projectList.querySelectorAll<HTMLElement>("[data-project-item]"),
+      );
+
+      // Resolve filter controls.
+      this.buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-project-filter]"));
+      this.resultCount = this.querySelector<HTMLElement>("[data-project-result-count]");
+      this.clearButton = this.querySelector<HTMLButtonElement>("[data-project-filter-clear]");
+
+      // Register category filter events.
+      this.buttons.forEach((button) => {
+        button.addEventListener(
+          "click",
+          () => {
+            const filter = button.dataset.projectFilter ?? "all";
+
+            this.applyFilter(filter);
+          },
+          { signal },
+        );
+      });
+
+      // Register reset action.
+      this.clearButton?.addEventListener(
+        "click",
+        () => {
+          this.applyFilter("all");
+
+          // Restore focus before continuing navigation.
+          const allButton = this.buttons.find((button) => button.dataset.projectFilter === "all");
+
+          allButton?.focus();
+        },
+        { signal },
+      );
+
+      // Initialize the collection.
+      this.applyFilter("all");
+
+      // Reveal controls only when filtering is available.
+      this.hidden = false;
+    }
+
+    private applyFilter(filter: string): void {
+      if (!this.grid || !this.projectList) return;
+
+      // Only accept configured filters.
+      const isValidFilter = this.buttons.some((button) => button.dataset.projectFilter === filter);
+      this.activeFilter = isValidFilter ? filter : "all";
+      let visibleCount = 0;
+
+      // Update project visibility.
+      this.items.forEach((item) => {
+        const categories = (item.dataset.projectCategories ?? "").split(/\s+/).filter(Boolean);
+        const matches = this.activeFilter === "all" || categories.includes(this.activeFilter);
+        item.hidden = !matches;
+
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+
+      // Synchronize collection and empty state.
+      const hasResults = visibleCount > 0;
+      this.projectList.hidden = !hasResults;
+
+      if (this.emptyState) {
+        this.emptyState.hidden = hasResults;
+      }
+
+      // Synchronize active filter controls.
+      this.buttons.forEach((button) => {
+        const isActive = button.dataset.projectFilter === this.activeFilter;
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+
+      // Update the accessible result counter.
+      this.updateResultCount(visibleCount, this.items.length);
+
+      // Show the reset action only when needed.
+      if (this.clearButton) {
+        this.clearButton.hidden = this.activeFilter === "all";
+      }
+    }
+
+    private updateResultCount(visible: number, total: number): void {
+      if (!this.resultCount) return;
+      const template = this.dataset.countTemplate ?? "Showing {visible} of {total} projects";
+      this.resultCount.textContent = template
+        .replace("{visible}", String(visible))
+        .replace("{total}", String(total));
+    }
+
+    disconnectedCallback(): void {
+      this.controller?.abort();
+
+      this.controller = undefined;
+    }
+  }
+
+  // Register the custom element only once.
+  if (!customElements.get("project-filters")) {
+    customElements.define("project-filters", ProjectFilters);
+  }
+</script>

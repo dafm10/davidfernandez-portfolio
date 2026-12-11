@@ -1,0 +1,135 @@
+---
+import { FolderOpen } from "@lucide/astro";
+import ProjectCard from "@components/sections/projects/ProjectCard.astro";
+import { projectsContent } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import type { Project } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+
+type GridColumns = 1 | 2 | 3;
+type GridGap = "sm" | "md" | "lg";
+
+interface Props {
+  projects: Project[];
+  locale?: Locale;
+  columns?: GridColumns;
+  gap?: GridGap;
+  maxTechnologies?: number;
+  showFeatured?: boolean;
+  showExternalLinks?: boolean;
+  showEmptyState?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  projects,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  columns = 2,
+  gap = "md",
+  maxTechnologies = 3,
+  showFeatured = true,
+  showExternalLinks = true,
+  showEmptyState = true,
+  id = "project-grid",
+  class: className,
+} = Astro.props;
+
+const t = projectsContent[locale];
+
+// Responsive column configuration.
+const columnClasses: Record<GridColumns, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 md:grid-cols-2",
+  3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+};
+
+// Grid spacing configuration.
+const gapClasses: Record<GridGap, string> = {
+  sm: "gap-4",
+  md: "gap-6 lg:gap-8",
+  lg: "gap-8 lg:gap-10",
+};
+
+const hasProjects = projects.length > 0;
+---
+
+<div id={id} data-project-grid class:list={["w-full min-w-0", className]}>
+  <!-- Project collection -->
+  <ul
+    role="list"
+    aria-label={t.labels.projectList}
+    data-project-list
+    hidden={!hasProjects}
+    class:list={[
+      "m-0 list-none p-0",
+      "min-w-0 items-stretch",
+      hasProjects && "grid",
+      columnClasses[columns],
+      gapClasses[gap],
+    ]}
+  >
+    {projects.map((project) => (
+      <li
+        data-project-item
+        data-project-id={project.id}
+        data-project-categories={project.categories.join(" ")}
+        data-project-status={project.status}
+        class="min-w-0"
+      >
+        <ProjectCard
+          project={project}
+          locale={locale}
+          maxTechnologies={maxTechnologies}
+          showFeatured={showFeatured}
+          showExternalLinks={showExternalLinks}
+        />
+      </li>
+    ))}
+  </ul>
+
+  <!-- Empty collection state -->
+  {showEmptyState && (
+    <div data-project-empty hidden={hasProjects}>
+      <div
+        role="status"
+        class:list={[
+          "flex flex-col items-center justify-center",
+          "min-h-64 gap-5",
+          "rounded-panel border border-dashed",
+          "border-border bg-surface",
+          "px-6 py-12 text-center",
+        ]}
+      >
+        <div
+          aria-hidden="true"
+          class:list={[
+            "flex size-16 items-center justify-center",
+            "rounded-card border border-primary/20",
+            "bg-primary/10 text-primary-light",
+          ]}
+        >
+          <FolderOpen size={30} stroke-width={1.5} />
+        </div>
+
+        <div class="max-w-md space-y-2">
+          <p
+            class:list={["font-display text-xl font-semibold", "tracking-tight text-text-primary"]}
+          >
+            {t.labels.emptyTitle}
+          </p>
+
+          <p class="text-sm leading-relaxed text-text-secondary">{t.filters.empty}</p>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  [data-project-list][hidden],
+  [data-project-item][hidden],
+  [data-project-empty][hidden] {
+    display: none;
+  }
+</style>

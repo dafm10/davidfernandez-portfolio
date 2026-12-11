@@ -1,0 +1,323 @@
+---
+import { Image } from "astro:assets";
+
+import {
+  ArrowUpRight,
+  Globe,
+  Play,
+  Star,
+  CodeXml,
+  ShoppingBag,
+  Workflow,
+  LayoutDashboard,
+  Monitor,
+  Database,
+} from "@lucide/astro";
+
+import { Icon } from "astro-icon/components";
+
+import Card from "@components/ui/Card.astro";
+import Badge from "@components/ui/Badge.astro";
+import TechBadge from "@components/ui/TechBadge.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+import IconButton from "@components/ui/IconButton.astro";
+
+import { projectsContent, projectStatuses, getProjectPath } from "@data/projects";
+import type { Locale } from "@data/navigation";
+import type { Project, ProjectCategory } from "@models/project";
+import { getLocaleFromPath } from "@i18n/utils";
+import { getProjectImage } from "../../../utils/projectImages";
+
+interface Props {
+  project: Project;
+  locale?: Locale;
+  maxTechnologies?: number;
+  showFeatured?: boolean;
+  showExternalLinks?: boolean;
+  class?: string;
+}
+
+const {
+  project,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  maxTechnologies = 3,
+  showFeatured = true,
+  showExternalLinks = true,
+  class: className,
+} = Astro.props;
+
+const content = project.content[locale];
+const t = projectsContent[locale];
+
+const projectHref = getProjectPath(project, locale);
+
+const cover = project.images?.cover;
+
+const coverImage = getProjectImage(cover?.src);
+
+// Select technologies displayed in the card.
+const technologyLimit = Number.isFinite(maxTechnologies)
+  ? Math.max(0, Math.floor(maxTechnologies))
+  : 3;
+
+const visibleTechnologies = project.technologies.slice(0, technologyLimit);
+
+const remainingTechnologies = project.technologies.length - visibleTechnologies.length;
+
+// Fallback icons for projects without cover images.
+const categoryIcons = {
+  "full-stack": LayoutDashboard,
+  frontend: Monitor,
+  backend: CodeXml,
+  ecommerce: ShoppingBag,
+  wordpress: Globe,
+  automation: Workflow,
+  personal: CodeXml,
+  supabase: Database,
+} satisfies Record<ProjectCategory, typeof CodeXml>;
+
+const primaryCategory = project.categories[0];
+
+const PlaceholderIcon = primaryCategory ? categoryIcons[primaryCategory] : CodeXml;
+
+// Optional external links.
+const website = project.links?.website;
+const github = project.links?.github;
+const demo = project.links?.demo;
+
+const hasExternalLinks = Boolean(website || github || demo);
+
+const remainingLabel =
+  locale === "es"
+    ? `${remainingTechnologies} tecnologías adicionales`
+    : `${remainingTechnologies} additional technologies`;
+---
+
+<Card
+  as="article"
+  variant="outline"
+  padding="none"
+  hoverable={true}
+  class:list={[]}
+  class={[
+    "group flex h-full min-w-0 flex-col",
+    "overflow-hidden",
+    "transition-default",
+    "hover:border-primary/40",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ")}
+>
+  <!-- Project cover -->
+  <div
+    class:list={[
+      "relative isolate aspect-video",
+      "overflow-hidden border-b border-border",
+      "bg-card",
+    ]}
+  >
+    {coverImage && cover ? (
+      <Image
+        src={coverImage}
+        alt={cover.alt[locale]}
+        widths={[320, 480, 640, 800, 960, 1280]}
+        sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, calc(100vw - 48px)"
+        format="webp"
+        quality={85}
+        loading="lazy"
+        decoding="async"
+        class:list={[
+          "absolute inset-0 h-full w-full",
+          "object-cover object-center",
+          "transition-transform duration-500",
+          "motion-safe:group-hover:scale-105",
+        ]}
+      />
+    ) : (
+      <div
+        class:list={[
+          "project-placeholder",
+          "absolute inset-0",
+          "flex flex-col items-center justify-center",
+          "gap-4 p-6 text-center",
+        ]}
+      >
+        <div
+          aria-hidden="true"
+          class:list={[
+            "flex size-16 items-center justify-center",
+            "rounded-card border border-primary/20",
+            "bg-primary/10 text-primary-light",
+            "transition-default",
+            "group-hover:border-primary/40",
+          ]}
+        >
+          <PlaceholderIcon size={32} stroke-width={1.5} />
+        </div>
+
+        <p class="text-sm text-text-muted">{t.labels.imagePlaceholder}</p>
+      </div>
+    )}
+
+    <!-- Featured project indicator -->
+    {showFeatured && project.visibility.featured && (
+      <div class="absolute top-4 right-4 z-10">
+        <Badge
+          variant="outline"
+          size="sm"
+          rounded="full"
+          class="gap-1.5 bg-background/90 backdrop-blur-sm"
+        >
+          <Star size={12} stroke-width={1.75} class="text-primary-light" aria-hidden="true" />
+
+          {t.labels.featured}
+        </Badge>
+      </div>
+    )}
+  </div>
+
+  <!-- Project content -->
+  <div class:list={["flex min-w-0 flex-1 flex-col", "gap-5 p-5 sm:p-6"]}>
+    <!-- Project status -->
+    <div class="flex flex-wrap items-center gap-2">
+      <StatusBadge
+        status={project.status}
+        label={projectStatuses[project.status][locale]}
+        pulse={false}
+      />
+    </div>
+
+    <!-- Project title and description -->
+    <div class="space-y-3">
+      <h3
+        class:list={[
+          "font-display text-xl font-semibold",
+          "tracking-tight text-text-primary",
+          "sm:text-2xl",
+        ]}
+      >
+        {content.title}
+      </h3>
+
+      <p class="text-sm font-medium text-primary-light">{content.subtitle}</p>
+
+      <p class="text-sm leading-relaxed text-text-secondary">{content.description}</p>
+    </div>
+
+    <!-- Technologies -->
+    {visibleTechnologies.length > 0 && (
+      <ul
+        role="list"
+        aria-label={t.labels.technologies}
+        class="m-0 flex list-none flex-wrap items-center gap-2 p-0"
+      >
+        {visibleTechnologies.map((technology) => (
+          <li>
+            <TechBadge technology={technology} size="sm" showIcon={true} />
+          </li>
+        ))}
+
+        {remainingTechnologies > 0 && (
+          <li>
+            <Badge variant="outline" size="sm">
+              <span aria-hidden="true">+{remainingTechnologies}</span>
+
+              <span class="sr-only">{remainingLabel}</span>
+            </Badge>
+          </li>
+        )}
+      </ul>
+    )}
+
+    <!-- Project actions -->
+    <div
+      class:list={[
+        "mt-auto",
+        "flex flex-wrap items-center justify-between",
+        "gap-3 border-t border-border pt-5",
+      ]}
+    >
+      <!-- Internal case study link -->
+      <a
+        href={projectHref}
+        aria-label={`${t.actions.viewProject}: ${content.title}`}
+        class:list={[
+          "inline-flex items-center gap-2",
+          "rounded-button",
+          "text-sm font-medium text-text-primary",
+          "transition-default",
+          "hover:text-primary-light",
+        ]}
+      >
+        {t.actions.viewProject}
+
+        <ArrowUpRight
+          size={17}
+          stroke-width={1.75}
+          class="shrink-0 text-primary-light"
+          aria-hidden="true"
+        />
+      </a>
+
+      <!-- External project links -->
+      {showExternalLinks && hasExternalLinks && (
+        <div class="flex flex-wrap items-center gap-2">
+          {website && (
+            <IconButton
+              href={website}
+              target="_blank"
+              label={`${t.actions.visitWebsite}: ${content.title}`}
+              variant="outline"
+              size="sm"
+            >
+              <Globe size={17} stroke-width={1.75} aria-hidden="true" />
+            </IconButton>
+          )}
+
+          {github && (
+            <IconButton
+              href={github}
+              target="_blank"
+              label={`${t.actions.viewSource}: ${content.title}`}
+              variant="outline"
+              size="sm"
+            >
+              <Icon name="mdi:github" class="size-4.25" aria-hidden="true" />
+            </IconButton>
+          )}
+
+          {demo && (
+            <IconButton
+              href={demo}
+              target="_blank"
+              label={`${t.actions.viewDemo}: ${content.title}`}
+              variant="outline"
+              size="sm"
+            >
+              <Play size={17} stroke-width={1.75} aria-hidden="true" />
+            </IconButton>
+          )}
+        </div>
+      )}
+    </div>
+  </div>
+</Card>
+
+<style>
+  .project-placeholder {
+    background-image:
+      radial-gradient(
+        ellipse at 50% 40%,
+        color-mix(in srgb, var(--color-primary) 12%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(to right, rgb(255 255 255 / 2%) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 2%) 1px, transparent 1px);
+
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+  }
+</style>

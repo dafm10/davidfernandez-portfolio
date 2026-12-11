@@ -1,10 +1,6 @@
-
 import type { Locale } from "@data/navigation";
 
-export type AboutExpertiseId =
-  | "development"
-  | "ecommerce"
-  | "business";
+export type AboutExpertiseId = "development" | "ecommerce" | "business";
 
 interface AboutExpertise {
   id: AboutExpertiseId;
@@ -71,8 +67,7 @@ export const aboutContent = {
 
       title: "More than just code.",
 
-      description:
-        "Combining technology, business experience and modern software development.",
+      description: "Combining technology, business experience and modern software development.",
     },
 
     introduction: {
@@ -99,13 +94,7 @@ export const aboutContent = {
         description:
           "Building modern web applications, responsive interfaces and API integrations.",
 
-        technologies: [
-          "React",
-          "TypeScript",
-          "Python",
-          "Django",
-          "PostgreSQL",
-        ],
+        technologies: ["React", "TypeScript", "Python", "Django", "PostgreSQL"],
       },
 
       {
@@ -116,12 +105,7 @@ export const aboutContent = {
         description:
           "Developing and optimizing online stores, integrations and automated business processes.",
 
-        technologies: [
-          "Shopify",
-          "Liquid",
-          "JavaScript",
-          "REST APIs",
-        ],
+        technologies: ["Shopify", "Liquid", "JavaScript", "REST APIs"],
       },
 
       {
@@ -132,11 +116,7 @@ export const aboutContent = {
         description:
           "Connecting technology with business objectives through practical, customer-focused digital solutions.",
 
-        technologies: [
-          "IT Consulting",
-          "Process Optimization",
-          "Digital Strategy",
-        ],
+        technologies: ["IT Consulting", "Process Optimization", "Digital Strategy"],
       },
     ],
 
@@ -163,8 +143,7 @@ export const aboutContent = {
 
         title: "My journey beyond the code.",
 
-        description:
-          "Technology, entrepreneurship and continuous learning.",
+        description: "Technology, entrepreneurship and continuous learning.",
       },
 
       narrative: [
@@ -226,13 +205,7 @@ export const aboutContent = {
         description:
           "Desarrollo de aplicaciones web modernas, interfaces adaptables e integración de APIs.",
 
-        technologies: [
-          "React",
-          "TypeScript",
-          "Python",
-          "Django",
-          "PostgreSQL",
-        ],
+        technologies: ["React", "TypeScript", "Python", "Django", "PostgreSQL"],
       },
 
       {
@@ -243,12 +216,7 @@ export const aboutContent = {
         description:
           "Desarrollo y optimización de tiendas virtuales, integraciones y automatización de procesos empresariales.",
 
-        technologies: [
-          "Shopify",
-          "Liquid",
-          "JavaScript",
-          "REST APIs",
-        ],
+        technologies: ["Shopify", "Liquid", "JavaScript", "REST APIs"],
       },
 
       {
@@ -259,11 +227,7 @@ export const aboutContent = {
         description:
           "Conecto la tecnología con los objetivos empresariales mediante soluciones digitales prácticas y orientadas al cliente.",
 
-        technologies: [
-          "Consultoría TI",
-          "Optimización de procesos",
-          "Estrategia digital",
-        ],
+        technologies: ["Consultoría TI", "Optimización de procesos", "Estrategia digital"],
       },
     ],
 
@@ -290,8 +254,7 @@ export const aboutContent = {
 
         title: "Mi trayectoria más allá del código.",
 
-        description:
-          "Tecnología, emprendimiento y aprendizaje continuo.",
+        description: "Tecnología, emprendimiento y aprendizaje continuo.",
       },
 
       narrative: [

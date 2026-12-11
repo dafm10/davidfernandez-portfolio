@@ -103,6 +103,21 @@ export const technologies = {
     name: "VS Code",
     icon: "devicon:vscode",
   },
+
+  elementor: {
+    name: "Elementor",
+    icon: "mdi:page-layout-body",
+  },
+
+  liquid: {
+    name: "Liquid",
+    icon: "mdi:code-braces",
+  },
+
+  woocommerce: {
+    name: "WooCommerce",
+    icon: "mdi:cart-outline",
+  },
 } as const;
 
 export type TechnologyId = keyof typeof technologies;
