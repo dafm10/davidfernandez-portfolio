@@ -1,0 +1,130 @@
+---
+import { ArrowRight } from "@lucide/astro";
+
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import Button from "@components/ui/Button.astro";
+import ResumeGrid from "./ResumeGrid.astro";
+import ResumePreview from "./ResumePreview.astro";
+
+import { getResumeContent, getFeaturedResumes, getResumePath } from "@data/resumes";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ResumeLanguage } from "@models/resume";
+
+interface Props {
+  locale?: Locale;
+  documentLanguage?: ResumeLanguage;
+
+  limit?: number;
+  columns?: 1 | 2 | 3;
+
+  showHeading?: boolean;
+  showDownload?: boolean;
+  showPreview?: boolean;
+  showViewAll?: boolean;
+
+  background?: "default" | "surface" | "card";
+
+  container?: boolean;
+  spacing?: "default" | "compact" | "none";
+
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  documentLanguage = locale,
+
+  limit = 3,
+  columns = 3,
+
+  showHeading = true,
+  showDownload = true,
+  showPreview = true,
+  showViewAll = true,
+
+  background = "default",
+
+  container = true,
+  spacing = "default",
+
+  id = "resume",
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getResumeContent(locale);
+
+// FEATURED PROFESSIONAL RESUMES
+
+const resumes = getFeaturedResumes(limit);
+
+// LOCALIZED RESUME CENTER PATH
+
+const resumeHref = getResumePath(locale);
+
+// UNIQUE COMPONENT IDENTIFIERS
+
+const gridId = `${id}-grid`;
+const previewId = `${id}-preview`;
+---
+
+<Section id={id} background={background} container={container} spacing={spacing} class={className}>
+  <div class="space-y-10 lg:space-y-12">
+    <!-- Section heading -->
+
+    {showHeading && (
+      <SectionHeading
+        eyebrow={t.home.eyebrow}
+        title={t.home.title}
+        description={t.home.description}
+        align="left"
+      />
+    )}
+
+    <!-- Compact resume grid -->
+
+    <ResumeGrid
+      id={gridId}
+      resumes={resumes}
+      locale={locale}
+      documentLanguage={documentLanguage}
+      previewId={previewId}
+
+      variant="compact"
+      columns={columns}
+
+      showHighlights={false}
+      showTechnologies={false}
+      showSkills={false}
+      showTargetRoles={false}
+
+      showMetadata={true}
+      showStatus={true}
+      showPrimary={true}
+
+      showDownload={showDownload}
+      showPreview={showPreview}
+      showEmptyState={true}
+    />
+
+    <!-- Shared PDF preview -->
+
+    {showPreview && <ResumePreview id={previewId} locale={locale} />}
+
+    <!-- View complete Resume Center -->
+
+    {showViewAll && (
+      <div class="flex justify-center">
+        <Button href={resumeHref} variant="outline" size="lg" class="whitespace-normal text-center">
+          {t.home.viewAll}
+
+          <ArrowRight size={18} stroke-width={1.75} class="shrink-0" aria-hidden="true" />
+        </Button>
+      </div>
+    )}
+  </div>
+</Section>

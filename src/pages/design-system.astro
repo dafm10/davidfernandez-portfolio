@@ -24,7 +24,14 @@ import ExperienceTimeline from "@components/sections/experience/ExperienceTimeli
 import ExperienceMetrics from "@components/sections/experience/ExperienceMetrics.astro";
 import ExperienceCTA from "@components/sections/experience/ExperienceCTA.astro";
 import Experience from "@components/sections/experience/Experience.astro";
+import ResumeCard from "@components/sections/resume/ResumeCard.astro";
+import ResumeLanguageSelector from "@components/sections/resume/ResumeLanguageSelector.astro";
+import ResumeGrid from "@components/sections/resume/ResumeGrid.astro";
+import ResumePreview from "@components/sections/resume/ResumePreview.astro";
+import ResumeCTA from "@components/sections/resume/ResumeCTA.astro";
+import Resume from "@components/sections/resume/Resume.astro";
 
+import { getPublishedResumes, getPrimaryResume } from "@data/resumes";
 import { getPublishedExperiences, getFeaturedExperiences } from "@data/experience";
 import { getTechnologyGroups } from "@data/techStack";
 import {
@@ -78,6 +85,8 @@ const frikitecExperience = professionalExperiences.find(
 );
 
 const featuredExperiences = getFeaturedExperiences(3);
+const professionalResumes = getPublishedResumes();
+const primaryResume = getPrimaryResume();
 ---
 
 <BaseLayout
@@ -1118,6 +1127,314 @@ const featuredExperiences = getFeaturedExperiences(3);
       />
 
       <Experience id="preview-experience" locale="en" showViewAll={false} />
+    </Section>
+
+    <!-- Professional resume cards -->
+    <Section container={false} spacing="none" id="resume-cards">
+      <SectionHeading
+        eyebrow="Components"
+        title="Resume Cards"
+        description="Reusable professional resume cards with localized content and document availability."
+      />
+
+      <div class="space-y-12">
+        <!-- Complete resume catalog -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Resume catalog</h3>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            {professionalResumes.map((resume) => (
+              <ResumeCard
+                id={`preview-resume-${resume.id}`}
+                resume={resume}
+                locale="en"
+                documentLanguage="en"
+                variant="default"
+              />
+            ))}
+          </div>
+        </div>
+
+        <!-- Compact variant -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact variant</h3>
+
+          {primaryResume && (
+            <ResumeCard
+              id="preview-resume-compact"
+              resume={primaryResume}
+              locale="en"
+              variant="compact"
+            />
+          )}
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          {primaryResume && (
+            <ResumeCard
+              id="preview-resume-es"
+              resume={primaryResume}
+              locale="es"
+              documentLanguage="es"
+              showTargetRoles={true}
+            />
+          )}
+        </div>
+
+        <!-- Independent document language -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish interface with English PDF</h3>
+
+          {primaryResume && (
+            <ResumeCard
+              id="preview-resume-es-en"
+              resume={primaryResume}
+              locale="es"
+              documentLanguage="en"
+            />
+          )}
+        </div>
+      </div>
+    </Section>
+
+    <!-- Resume language selectors -->
+    <Section id="resume-language-selectors" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Resume Language Selector"
+        description="Accessible document language selector with independent state and native JavaScript events."
+      />
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        <!-- Default variant -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default</h3>
+
+          <ResumeLanguageSelector id="preview-language-default" locale="en" selectedLanguage="en" />
+        </div>
+
+        <!-- Compact variant -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact</h3>
+
+          <ResumeLanguageSelector
+            id="preview-language-compact"
+            locale="en"
+            selectedLanguage="en"
+            variant="compact"
+          />
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ResumeLanguageSelector id="preview-language-es" locale="es" selectedLanguage="es" />
+        </div>
+
+        <!-- Independent document language -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Independent document language</h3>
+
+          <ResumeLanguageSelector
+            id="preview-language-independent"
+            locale="es"
+            selectedLanguage="en"
+          />
+        </div>
+
+        <!-- Without icons -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Without icons</h3>
+
+          <ResumeLanguageSelector
+            id="preview-language-no-icons"
+            locale="en"
+            variant="compact"
+            showIcon={false}
+            showLanguageCode={false}
+          />
+        </div>
+
+        <!-- Disabled -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Disabled</h3>
+
+          <ResumeLanguageSelector id="preview-language-disabled" locale="en" disabled={true} />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Professional resume grid -->
+
+    <Section id="resume-grid-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Resume Grid"
+        description="Responsive resume profiles with independent document language selection and localized content."
+      />
+
+      <div class="space-y-12">
+        <!-- Default grid -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default grid</h3>
+
+          <ResumeGrid
+            id="preview-resume-grid-default"
+            resumes={professionalResumes}
+            locale="en"
+            columns={3}
+          />
+        </div>
+
+        <!-- Compact grid -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact grid</h3>
+
+          <ResumeGrid
+            id="preview-resume-grid-compact"
+            resumes={professionalResumes}
+            locale="en"
+            variant="compact"
+            columns={2}
+          />
+        </div>
+
+        <!-- Spanish localization -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ResumeGrid
+            id="preview-resume-grid-es"
+            resumes={professionalResumes}
+            locale="es"
+            documentLanguage="es"
+            columns={3}
+          />
+        </div>
+
+        <!-- Independent document language -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish interface with English documents</h3>
+
+          <ResumeGrid
+            id="preview-resume-grid-independent"
+            resumes={professionalResumes}
+            locale="es"
+            documentLanguage="en"
+            variant="compact"
+          />
+        </div>
+
+        <!-- Empty state -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Empty state</h3>
+
+          <ResumeGrid id="preview-resume-grid-empty" resumes={[]} locale="en" />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Resume PDF preview -->
+
+    <Section id="resume-preview-test" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Resume Preview"
+        description="Shared PDF document viewer with native dialog, download actions and localized resume information."
+      />
+
+      <ResumeGrid
+        id="preview-resume-modal-grid"
+        resumes={professionalResumes}
+        locale="en"
+        documentLanguage="en"
+        variant="compact"
+        columns={3}
+        previewId="design-system-resume-preview"
+      />
+
+      <ResumePreview id="design-system-resume-preview" locale="en" />
+    </Section>
+
+    <!-- Resume call to action -->
+
+    <Section id="resume-cta-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Resume CTA"
+        description="Localized professional call-to-action with availability status and navigation links."
+      />
+
+      <div class="space-y-10">
+        <!-- Default centered variant -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default centered</h3>
+
+          <ResumeCTA locale="en" />
+        </div>
+
+        <!-- Left alignment -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Left alignment</h3>
+
+          <ResumeCTA locale="en" align="left" />
+        </div>
+
+        <!-- Spanish localization -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ResumeCTA locale="es" />
+        </div>
+
+        <!-- Compact variant -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact</h3>
+
+          <ResumeCTA locale="en" showIcon={false} showAvailability={false} showExperience={false} />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Home Resume Section -->
+
+    <Section id="resume-section-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Sections"
+        title="Resume Section"
+        description="Compact bilingual resume catalog for the homepage with direct downloads and a shared PDF viewer."
+      />
+
+      <div class="space-y-12">
+        <!-- English version -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">English version</h3>
+
+          <Resume id="preview-home-resume-en" locale="en" container={false} spacing="none" />
+        </div>
+
+        <!-- Spanish version -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">Spanish version</h3>
+
+          <Resume id="preview-home-resume-es" locale="es" container={false} spacing="none" />
+        </div>
+      </div>
     </Section>
   </div>
 </BaseLayout>

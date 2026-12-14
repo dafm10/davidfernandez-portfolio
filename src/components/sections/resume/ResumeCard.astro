@@ -1,0 +1,561 @@
+---
+import { Icon } from "astro-icon/components";
+import { CalendarDays, CircleCheck, Download, Eye, FileText } from "@lucide/astro";
+
+import Card from "@components/ui/Card.astro";
+import Badge from "@components/ui/Badge.astro";
+import TechBadge from "@components/ui/TechBadge.astro";
+import Button from "@components/ui/Button.astro";
+
+import {
+  getResumeContent,
+  resumeStatuses,
+  formatResumeFileSize,
+  formatResumePageCount,
+  formatResumeUpdatedAt,
+} from "@data/resumes";
+
+import ResumeLanguageSelector from "./ResumeLanguageSelector.astro";
+
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { Resume, ResumeLanguage, ResumeStatus, ResumeDocument } from "@models/resume";
+
+interface Props {
+  resume: Resume;
+  locale?: Locale;
+  documentLanguage?: ResumeLanguage;
+  variant?: "default" | "compact";
+  showHighlights?: boolean;
+  showTechnologies?: boolean;
+  showSkills?: boolean;
+  showTargetRoles?: boolean;
+  showMetadata?: boolean;
+  showStatus?: boolean;
+  showPrimary?: boolean;
+  showDownload?: boolean;
+  showPreview?: boolean;
+  maxHighlights?: number;
+  maxTechnologies?: number;
+  maxSkills?: number;
+  maxTargetRoles?: number;
+  id?: string;
+  class?: string;
+  previewId?: string;
+}
+
+interface ResumeDocumentPanel {
+  document: ResumeDocument;
+  language: ResumeLanguage;
+  languageLabel: string;
+  isAvailable: boolean;
+  metadata: string;
+}
+
+const {
+  resume,
+
+  locale = getLocaleFromPath(Astro.url.pathname),
+  documentLanguage = locale,
+
+  variant = "default",
+
+  showHighlights = variant === "default",
+  showTechnologies = true,
+  showSkills = variant === "default",
+  showTargetRoles = false,
+  showMetadata = true,
+  showStatus = true,
+  showPrimary = true,
+
+  showDownload = true,
+  showPreview = true,
+
+  maxHighlights = 3,
+  maxTechnologies = 6,
+  maxSkills = 4,
+  maxTargetRoles = 4,
+
+  id = `resume-${resume.id}`,
+  class: className,
+
+  previewId = "resume-preview",
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getResumeContent(locale);
+const content = resume.content[locale];
+
+// DOCUMENT INFORMATION
+
+const isPrimary = resume.visibility.primary;
+const accentColor = resume.color ?? "#60A5FA";
+
+const statusVariants = {
+  available: "success",
+  updating: "warning",
+  unavailable: "default",
+} as const satisfies Record<ResumeStatus, "success" | "warning" | "default">;
+
+// VISIBLE CONTENT
+
+const highlights = content.highlights.slice(0, Math.max(0, maxHighlights));
+const technologies = (resume.technologies ?? []).slice(0, Math.max(0, maxTechnologies));
+const remainingTechnologies = Math.max(0, (resume.technologies?.length ?? 0) - technologies.length);
+const skills = content.skills.slice(0, Math.max(0, maxSkills));
+const targetRoles = content.targetRoles.slice(0, Math.max(0, maxTargetRoles));
+const headingId = `${id}-title`;
+
+const documents: ResumeDocumentPanel[] = (["en", "es"] as const).map(
+  (language): ResumeDocumentPanel => {
+    const document = resume.documents[language];
+
+    const languageLabel = t.languages[language];
+
+    const isAvailable = resume.visibility.published && document.status === "available";
+
+    const metadata = [
+      document.format.toUpperCase(),
+
+      languageLabel,
+
+      document.pages !== undefined ? formatResumePageCount(document.pages, locale) : undefined,
+
+      document.size !== undefined ? formatResumeFileSize(document.size, locale) : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    return {
+      document,
+      language,
+      languageLabel,
+      isAvailable,
+      metadata,
+    };
+  },
+);
+---
+
+<professional-resume-card
+  id={id}
+  aria-labelledby={headingId}
+  data-resume-id={resume.id}
+  data-document-language={documentLanguage}
+  data-primary={String(isPrimary)}
+  class:list={["resume-card min-w-0 h-full", className]}
+  style={`--resume-accent: ${accentColor};`}
+>
+  <Card
+    variant="outline"
+    padding={variant === "default" ? "lg" : "md"}
+    class="resume-card-panel h-full"
+  >
+    <div class="flex h-full min-w-0 flex-col gap-6">
+      <!-- PROFILE HEADER -->
+      <header class="flex items-start gap-4">
+        <!-- Profile icon -->
+        <div
+          class:list={[
+            "resume-icon",
+            "flex size-14 shrink-0",
+            "items-center justify-center",
+            "rounded-card border",
+          ]}
+        >
+          <Icon name={resume.icon} class="size-7" aria-hidden="true" />
+        </div>
+
+        <!-- Profile content -->
+        <div class="min-w-0 flex-1 space-y-2">
+          {showPrimary && isPrimary && (
+            <Badge variant="primary" size="sm" rounded="full">
+              {t.labels.primary}
+            </Badge>
+          )}
+
+          <h3 id={headingId} class="text-card-title leading-snug">
+            {content.title}
+          </h3>
+
+          <p class="text-xs leading-relaxed text-text-muted">{content.subtitle}</p>
+        </div>
+      </header>
+      <!-- PROFILE DESCRIPTION -->
+      <p class="text-sm leading-relaxed text-text-secondary">{content.description}</p>
+      <!-- KEY HIGHLIGHTS -->
+      {showHighlights && highlights.length > 0 && (
+        <div class="space-y-3">
+          <h4 class="resume-section-title">{t.labels.highlights}</h4>
+
+          <ul class="m-0 list-none space-y-3 p-0">
+            {highlights.map((highlight) => (
+              <li class="flex items-start gap-3">
+                <CircleCheck
+                  size={16}
+                  stroke-width={1.75}
+                  class="mt-0.5 shrink-0 text-success"
+                  aria-hidden="true"
+                />
+
+                <span class="text-sm leading-relaxed text-text-secondary">{highlight}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <!-- TECHNOLOGIES -->
+      {showTechnologies && technologies.length > 0 && (
+        <div class="space-y-3">
+          <h4 class="resume-section-title">{t.labels.technologies}</h4>
+
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+            {technologies.map((technology) => (
+              <li>
+                <TechBadge technology={technology} size="sm" />
+              </li>
+            ))}
+
+            {remainingTechnologies > 0 && (
+              <li>
+                <Badge variant="outline" size="sm">
+                  +{remainingTechnologies}
+                </Badge>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+      <!-- PROFESSIONAL SKILLS -->
+      {showSkills && skills.length > 0 && (
+        <div class="space-y-3">
+          <h4 class="resume-section-title">{t.labels.skills}</h4>
+
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+            {skills.map((skill) => (
+              <li>
+                <Badge variant="outline" size="sm" rounded="full">
+                  {skill}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <!-- TARGET ROLES -->
+      {showTargetRoles && targetRoles.length > 0 && (
+        <div class="space-y-3">
+          <h4 class="resume-section-title">{t.labels.targetRoles}</h4>
+
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+            {targetRoles.map((role) => (
+              <li>
+                <Badge variant="default" size="sm">
+                  {role}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <!-- DOCUMENT PANEL -->
+      <div class="mt-auto space-y-4 border-t border-border pt-5" data-resume-document>
+        <!-- Language selector -->
+
+        <ResumeLanguageSelector
+          id={`${id}-language-selector`}
+          locale={locale}
+          selectedLanguage={documentLanguage}
+          variant="compact"
+          showLabel={true}
+          showIcon={false}
+          showLanguageCode={false}
+        />
+
+        <!-- Localized document panels -->
+
+        {documents.map(({ document, language, languageLabel, isAvailable, metadata }) => (
+          <div
+            data-document-panel={language}
+            data-status={document.status}
+            hidden={language !== documentLanguage}
+            class="document-panel"
+          >
+            <div class="space-y-4">
+              <!-- Metadata and availability -->
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                {showMetadata && (
+                  <div
+                    class="flex min-w-0 items-center gap-2 text-xs text-text-muted"
+                    data-document-metadata
+                  >
+                    <FileText size={16} stroke-width={1.75} class="shrink-0" aria-hidden="true" />
+
+                    <span>{metadata}</span>
+                  </div>
+                )}
+
+                {showStatus && (
+                  <Badge variant={statusVariants[document.status]} size="sm" rounded="full">
+                    {resumeStatuses[document.status][locale]}
+                  </Badge>
+                )}
+              </div>
+
+              {/* Last updated */}
+
+              {showMetadata && document.updatedAt && (
+                <div class="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+                  <CalendarDays size={14} stroke-width={1.75} aria-hidden="true" />
+
+                  <span>{t.labels.lastUpdated}:</span>
+
+                  <time datetime={document.updatedAt}>
+                    {formatResumeUpdatedAt(document.updatedAt, locale)}
+                  </time>
+                </div>
+              )}
+
+              {/* Document version */}
+
+              {showMetadata && document.version && (
+                <p class="text-xs text-text-muted">
+                  {t.labels.version}: {document.version}
+                </p>
+              )}
+
+              {/* Document actions */}
+
+              {(showDownload || showPreview) && (
+                <div
+                  class="resume-document-actions grid gap-3"
+                  data-resume-actions
+                  data-two-actions={String(showDownload && showPreview)}
+                >
+                  {/* Download button */}
+
+                  {showDownload && (
+                    <Button
+                      href={isAvailable ? document.path : undefined}
+                      download={isAvailable ? document.filename : undefined}
+                      type="button"
+                      disabled={!isAvailable}
+                      variant="primary"
+                      size="md"
+                      fullWidth={true}
+                      aria-label={`${t.actions.download}: ${content.title} (${languageLabel})`}
+                    >
+                      <Download size={17} stroke-width={1.75} aria-hidden="true" />
+
+                      {t.actions.download}
+                    </Button>
+                  )}
+
+                  {/* <!-- Preview button --> */}
+
+                  {showPreview &&
+                    (isAvailable ? (
+                      <a
+                        href={document.path}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-resume-preview-trigger={previewId}
+                        data-resume-title={content.title}
+                        data-resume-metadata={metadata}
+                        data-resume-filename={document.filename}
+                        aria-label={`${t.actions.preview}: ${content.title} (${languageLabel})`}
+                        class="resume-preview-button inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-button border border-border px-4 text-sm font-medium text-text-primary transition-default"
+                      >
+                        <Eye size={17} stroke-width={1.75} aria-hidden="true" />
+
+                        {t.actions.preview}
+                      </a>
+                    ) : (
+                      <Button
+                        type="button"
+                        disabled={true}
+                        variant="outline"
+                        size="md"
+                        fullWidth={true}
+                      >
+                        <Eye size={17} stroke-width={1.75} aria-hidden="true" />
+
+                        {t.actions.preview}
+                      </Button>
+                    ))}
+                </div>
+              )}
+
+              {/* Unavailable document notice */}
+
+              {!isAvailable && (
+                <p class="text-xs leading-relaxed text-text-muted">{t.preview.unavailable}</p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Card>
+</professional-resume-card>
+
+<script>
+  class ProfessionalResumeCard extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller?.abort();
+
+      this.controller = new AbortController();
+
+      this.addEventListener("resume:language-change", this.handleLanguageChange, {
+        signal: this.controller.signal,
+      });
+
+      const initialLanguage = this.dataset.documentLanguage === "es" ? "es" : "en";
+
+      this.updateDocument(initialLanguage);
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+
+    private handleLanguageChange = (event: Event) => {
+      if (!(event instanceof CustomEvent)) {
+        return;
+      }
+
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      if (event.target.closest("professional-resume-card") !== this) {
+        return;
+      }
+
+      const language = event.detail?.language;
+
+      if (language !== "en" && language !== "es") {
+        return;
+      }
+
+      this.updateDocument(language);
+    };
+
+    private updateDocument(language: "en" | "es") {
+      const panels = this.querySelectorAll<HTMLElement>("[data-document-panel]");
+
+      panels.forEach((panel) => {
+        const isSelected = panel.dataset.documentPanel === language;
+
+        panel.hidden = !isSelected;
+
+        if (isSelected) {
+          this.dataset.documentStatus = panel.dataset.status ?? "unavailable";
+        }
+      });
+
+      this.dataset.documentLanguage = language;
+    }
+  }
+
+  if (!customElements.get("professional-resume-card")) {
+    customElements.define("professional-resume-card", ProfessionalResumeCard);
+  }
+</script>
+
+<style>
+  /* Card transitions */
+
+  .resume-card :global(.resume-card-panel) {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  /* Profile accent icon */
+
+  .resume-icon {
+    color: var(--resume-accent);
+    background: color-mix(in srgb, var(--resume-accent) 10%, transparent);
+    border-color: color-mix(in srgb, var(--resume-accent) 20%, transparent);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  /* Primary professional resume */
+
+  .resume-card[data-primary="true"] :global(.resume-card-panel) {
+    border-color: color-mix(in srgb, var(--resume-accent) 35%, var(--color-border));
+  }
+
+  /* Section headings */
+
+  .resume-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    .resume-card:hover :global(.resume-card-panel) {
+      border-color: color-mix(in srgb, var(--resume-accent) 40%, var(--color-border));
+
+      box-shadow: 0 8px 32px color-mix(in srgb, var(--resume-accent) 5%, transparent);
+    }
+
+    .resume-card:hover .resume-icon {
+      border-color: color-mix(in srgb, var(--resume-accent) 40%, transparent);
+
+      background: color-mix(in srgb, var(--resume-accent) 15%, transparent);
+    }
+  }
+
+  /* Reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    .resume-card :global(.resume-card-panel),
+    .resume-icon {
+      transition: none;
+    }
+  }
+
+  .document-panel[hidden] {
+    display: none !important;
+  }
+
+  /* Responsive document actions */
+
+  .resume-document-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-card {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 360px) {
+    .resume-document-actions[data-two-actions="true"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (hover: hover) {
+    .resume-preview-button:hover {
+      background: var(--color-card);
+      border-color: var(--color-primary);
+    }
+  }
+
+  .resume-preview-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+</style>

@@ -1,0 +1,206 @@
+---
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import PageHeading from "@components/common/PageHeading.astro";
+import Breadcrumbs from "@components/common/Breadcrumbs.astro";
+import ResumeGrid from "@components/sections/resume/ResumeGrid.astro";
+import ResumePreview from "@components/sections/resume/ResumePreview.astro";
+import ResumeCTA from "@components/sections/resume/ResumeCTA.astro";
+
+import {
+  getResumeContent,
+  getPublishedResumes,
+  getResumeCount,
+  getResumeDocumentCount,
+  getResumeLanguages,
+} from "@data/resumes";
+
+import { navigation } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ResumeLanguage } from "@models/resume";
+
+interface Props {
+  locale?: Locale;
+  documentLanguage?: ResumeLanguage;
+  showBreadcrumbs?: boolean;
+  showStats?: boolean;
+  showCatalogHeading?: boolean;
+  showHighlights?: boolean;
+  showSkills?: boolean;
+  showTargetRoles?: boolean;
+  showPreview?: boolean;
+  showCTA?: boolean;
+  columns?: 1 | 2 | 3;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  documentLanguage = locale,
+  showBreadcrumbs = true,
+  showStats = true,
+  showCatalogHeading = true,
+  showHighlights = true,
+  showSkills = true,
+  showTargetRoles = false,
+  showPreview = true,
+  showCTA = true,
+  columns = 3,
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getResumeContent(locale);
+
+// RESUME CATALOG
+
+const resumes = getPublishedResumes();
+
+const previewId = "resume-page-preview";
+
+// DYNAMIC RESUME STATISTICS
+
+const stats = [
+  {
+    value: getResumeCount(),
+    label: t.page.stats.profiles,
+  },
+
+  {
+    value: getResumeDocumentCount(),
+    label: t.page.stats.documents,
+  },
+
+  {
+    value: getResumeLanguages().length,
+    label: t.page.stats.languages,
+  },
+];
+
+// LOCALIZED NAVIGATION
+
+const homeNavigation = navigation.find((item) => item.id === "home");
+
+const resumeNavigation = navigation.find((item) => item.id === "resume");
+
+// BREADCRUMBS
+
+const breadcrumbs = [
+  {
+    label: homeNavigation?.label[locale] ?? (locale === "es" ? "Inicio" : "Home"),
+    href: homeNavigation?.href[locale] ?? (locale === "es" ? "/es/" : "/"),
+  },
+
+  {
+    label: resumeNavigation?.label[locale] ?? t.page.title,
+  },
+];
+---
+
+<div class:list={["min-w-0", className]}>
+  <!-- PAGE INTRODUCTION -->
+
+  <Section id="resume-introduction" background="default" spacing="compact">
+    <div class="space-y-10">
+      <!-- Breadcrumbs -->
+
+      {showBreadcrumbs && <Breadcrumbs items={breadcrumbs} locale={locale} />}
+
+      <!-- Main page heading -->
+
+      <PageHeading
+        eyebrow={t.page.heading.eyebrow}
+        title={t.page.heading.title}
+        description={t.page.heading.description}
+        align="left"
+      />
+
+      <!-- Resume statistics -->
+
+      {showStats && (
+        <dl class="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-10">
+          {stats.map((stat) => (
+            <div class="flex min-w-0 flex-col gap-2">
+              <dt class="order-2 text-xs leading-relaxed text-text-muted sm:text-sm">
+                {stat.label}
+              </dt>
+
+              <dd class="order-1 m-0 text-3xl font-semibold tracking-tight text-text-primary tabular-nums sm:text-4xl">
+                {String(stat.value).padStart(2, "0")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </Section>
+
+  <!-- PROFESSIONAL RESUME CATALOG -->
+
+  <Section id="professional-resumes" background="surface" spacing="default">
+    <div class="space-y-10 lg:space-y-12">
+      <!-- Resume catalog heading -->
+
+      {showCatalogHeading && (
+        <SectionHeading
+          eyebrow={t.page.catalog.eyebrow}
+          title={t.page.catalog.title}
+          description={t.page.catalog.description}
+          align="left"
+        />
+      )}
+
+      <!-- Professional resume grid -->
+
+      <ResumeGrid
+        id="professional-resume-grid"
+        resumes={resumes}
+        locale={locale}
+        documentLanguage={documentLanguage}
+        variant="default"
+        columns={columns}
+        previewId={previewId}
+
+        showHighlights={showHighlights}
+        showTechnologies={true}
+        showSkills={showSkills}
+        showTargetRoles={showTargetRoles}
+
+        showMetadata={true}
+        showStatus={true}
+        showPrimary={true}
+
+        showDownload={true}
+        showPreview={showPreview}
+        showEmptyState={true}
+
+        maxHighlights={3}
+        maxTechnologies={6}
+        maxSkills={4}
+        maxTargetRoles={4}
+      />
+    </div>
+  </Section>
+
+  <!-- SHARED PDF PREVIEW -->
+
+  {showPreview && <ResumePreview id={previewId} locale={locale} />}
+
+  <!-- PROFESSIONAL CALL TO ACTION -->
+
+  {showCTA && (
+    <Section id="resume-contact" background="default" spacing="default">
+      <ResumeCTA
+        locale={locale}
+        align="center"
+
+        showIcon={true}
+        showAvailability={true}
+        showContact={true}
+        showExperience={true}
+      />
+    </Section>
+  )}
+</div>
