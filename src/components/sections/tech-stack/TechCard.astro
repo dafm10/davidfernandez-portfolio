@@ -1,0 +1,200 @@
+---
+import { Icon } from "astro-icon/components";
+import { getTechnologyDetails, getTechStackContent } from "@data/techStack";
+import type { TechnologyId } from "@data/technologies";
+import type { Locale } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+
+interface Props {
+  technology: TechnologyId;
+  locale?: Locale;
+  size?: "sm" | "md" | "lg";
+  showExperience?: boolean;
+  class?: string;
+}
+
+const {
+  technology,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  size = "md",
+  showExperience = false,
+  class: className,
+} = Astro.props;
+
+// Resolve technology information.
+const tech = getTechnologyDetails(technology);
+
+const t = getTechStackContent(locale);
+
+// Localized experience label.
+const experienceLabel = tech.experience ? t.labels[tech.experience] : undefined;
+
+// Component size variants.
+const sizeClasses = {
+  sm: "min-h-20 gap-2 p-3",
+  md: "min-h-28 gap-3 p-4",
+  lg: "min-h-36 gap-4 p-5",
+};
+
+const iconSizes = {
+  sm: "size-6",
+  md: "size-9",
+  lg: "size-12",
+};
+
+const textSizes = {
+  sm: "text-xs",
+  md: "text-sm",
+  lg: "text-base",
+};
+---
+
+<div
+  class:list={[
+    "tech-card group",
+    "relative isolate",
+    "flex min-w-0 flex-col",
+    "items-center justify-center",
+    "overflow-hidden",
+    "rounded-card border border-border",
+    "bg-surface text-center",
+    sizeClasses[size],
+    className,
+  ]}
+  style={`--tech-color: ${tech.color};`}
+  data-technology={technology}
+  data-featured={tech.featured}
+>
+  <!-- Technology icon -->
+  <Icon name={tech.icon} aria-hidden="true" class:list={["tech-icon shrink-0", iconSizes[size]]} />
+
+  <!-- Technology name -->
+  <span
+    class:list={[
+      "relative z-10",
+      "font-medium leading-tight",
+      "text-text-primary",
+      "wrap-break-word",
+      textSizes[size],
+    ]}
+  >
+    {tech.name}
+  </span>
+
+  <!-- Optional experience indicator -->
+  {showExperience && experienceLabel && (
+    <span
+      class:list={[
+        "relative z-10",
+        "flex items-center justify-center gap-1.5",
+        "text-[10px] leading-relaxed",
+        "text-text-muted",
+      ]}
+    >
+      <span class="experience-dot" data-experience={tech.experience} aria-hidden="true" />
+      {experienceLabel}
+    </span>
+  )}
+</div>
+
+<style>
+  .tech-card {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  /* Subtle technology-colored illumination */
+
+  .tech-card::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--tech-color) 12%, transparent),
+      transparent 75%
+    );
+
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 200ms ease;
+  }
+
+  /* Technology icon */
+
+  .tech-icon {
+    position: relative;
+    z-index: 1;
+
+    color: var(--tech-color);
+
+    transition:
+      transform 200ms ease,
+      filter 200ms ease;
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    .tech-card:hover {
+      transform: translateY(-3px);
+
+      border-color: color-mix(in srgb, var(--tech-color) 45%, var(--color-border));
+
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--tech-color) 8%, transparent);
+    }
+
+    .tech-card:hover::before {
+      opacity: 1;
+    }
+
+    .tech-card:hover .tech-icon {
+      transform: scale(1.08);
+
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--tech-color) 25%, transparent));
+    }
+  }
+
+  /* Experience indicators */
+
+  .experience-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+  }
+
+  .experience-dot[data-experience="professional"] {
+    background: var(--color-success);
+  }
+
+  .experience-dot[data-experience="project"] {
+    background: var(--color-primary);
+  }
+
+  .experience-dot[data-experience="learning"] {
+    background: var(--color-warning);
+  }
+
+  /* Accessibility: reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    .tech-card,
+    .tech-card::before,
+    .tech-icon {
+      transition: none;
+    }
+    .tech-card:hover,
+    .tech-card:hover .tech-icon {
+      transform: none;
+    }
+  }
+</style>

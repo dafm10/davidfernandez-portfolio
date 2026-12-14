@@ -1,0 +1,127 @@
+---
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import TechCategory from "./TechCategory.astro";
+import TechLearning from "./TechLearning.astro";
+
+import {
+  getTechStackContent,
+  getTechnologyGroups,
+  getTechnologyCount,
+  getTechnologyGroupCount,
+} from "@data/techStack";
+
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  columns?: 1 | 2;
+  cardSize?: "sm" | "md" | "lg";
+  showStats?: boolean;
+  showDescription?: boolean;
+  showCount?: boolean;
+  showExperience?: boolean;
+  showLearning?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  columns = 2,
+  cardSize = "sm",
+  showStats = true,
+  showDescription = true,
+  showCount = true,
+  showExperience = false,
+  showLearning = true,
+  id = "tech-stack",
+  class: className,
+} = Astro.props;
+
+// Resolve localized content.
+const t = getTechStackContent(locale);
+
+// Resolve technology groups.
+const groups = getTechnologyGroups();
+
+// Dynamic technology statistics.
+const technologyCount = getTechnologyCount();
+const categoryCount = getTechnologyGroupCount();
+
+// Responsive category grid.
+const columnClasses = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 lg:grid-cols-2",
+};
+
+const stats = [
+  {
+    value: technologyCount,
+    label: t.labels.technologies,
+  },
+  {
+    value: categoryCount,
+    label: t.labels.categories,
+  },
+];
+---
+
+{groups.length > 0 && (
+  <Section id={id} background="surface" spacing="default" class={className}>
+    <div class="space-y-10 lg:space-y-12">
+      {/* Section heading */}
+      <div class="space-y-8">
+        <SectionHeading
+          eyebrow={t.heading.eyebrow}
+          title={t.heading.title}
+          description={t.heading.description}
+          align="left"
+        />
+
+        {/* Technology statistics */}
+        {showStats && (
+          <dl class:list={["flex flex-wrap items-center", "gap-8 sm:gap-12"]}>
+            {stats.map((stat) => (
+              <div class="flex flex-col gap-1">
+                <dt class:list={["order-2 text-sm", "text-text-muted"]}>{stat.label}</dt>
+
+                <dd
+                  class:list={[
+                    "order-1",
+                    "text-3xl font-semibold",
+                    "tracking-tight tabular-nums",
+                    "text-text-primary",
+                    "sm:text-4xl",
+                  ]}
+                >
+                  {String(stat.value).padStart(2, "0")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+
+      {/* Technology categories */}
+      <div class:list={["grid min-w-0 items-stretch", "gap-6 lg:gap-8", columnClasses[columns]]}>
+        {groups.map((group) => (
+          <TechCategory
+            id={`${id}-${group.id}`}
+            group={group}
+            locale={locale}
+            cardSize={cardSize}
+            columns={4}
+            showDescription={showDescription}
+            showCount={showCount}
+            showExperience={showExperience}
+          />
+        ))}
+      </div>
+
+      {/* Continuous learning */}
+      {showLearning && <TechLearning locale={locale} showTopics={true} showIcon={true} />}
+    </div>
+  </Section>
+)}

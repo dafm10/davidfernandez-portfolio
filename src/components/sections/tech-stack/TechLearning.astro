@@ -1,0 +1,158 @@
+---
+import { GraduationCap } from "@lucide/astro";
+import Card from "@components/ui/Card.astro";
+import Badge from "@components/ui/Badge.astro";
+import { getTechStackContent } from "@data/techStack";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  showTopics?: boolean;
+  showIcon?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  showTopics = true,
+  showIcon = true,
+  class: className,
+} = Astro.props;
+
+// Localized learning content.
+const { learning } = getTechStackContent(locale);
+---
+
+<div class:list={["min-w-0", className]}>
+  <Card variant="outline" padding="lg" class="tech-learning-card relative isolate overflow-hidden">
+    <div class="relative z-10 flex flex-col gap-6">
+      <!-- Learning content -->
+      <div class="flex flex-col items-start gap-5 sm:flex-row">
+        <!-- Learning icon -->
+        {showIcon && (
+          <div
+            class:list={[
+              "learning-icon",
+              "flex size-14 shrink-0",
+              "items-center justify-center",
+              "rounded-card",
+              "border border-primary/20",
+              "bg-primary/10",
+              "text-primary-light",
+            ]}
+          >
+            <GraduationCap size={28} stroke-width={1.75} aria-hidden="true" />
+          </div>
+        )}
+
+        <!-- Text content -->
+        <div class="min-w-0 flex-1 space-y-3">
+          <p class="text-eyebrow text-primary-light">{learning.eyebrow}</p>
+
+          <h3 class="text-card-title">{learning.title}</h3>
+
+          <p
+            class:list={[
+              "max-w-3xl",
+              "text-sm leading-relaxed",
+              "text-text-secondary",
+              "sm:text-base",
+            ]}
+          >
+            {learning.description}
+          </p>
+        </div>
+      </div>
+
+      <!-- Learning topics -->
+      {showTopics && learning.topics.length > 0 && (
+        <div class="border-t border-border pt-5">
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+            {learning.topics.map((topic) => (
+              <li>
+                <Badge variant="outline" size="md" rounded="full" class="learning-topic">
+                  <span class="topic-dot" aria-hidden="true" />
+
+                  {topic}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </Card>
+</div>
+
+<style>
+  /* Subtle decorative background */
+
+  :global(.tech-learning-card)::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background: radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--color-primary) 7%, transparent),
+      transparent 65%
+    );
+
+    content: "";
+    pointer-events: none;
+  }
+
+  /* Icon transition */
+
+  .learning-icon {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  /* Learning topic indicator */
+
+  .topic-dot {
+    display: inline-block;
+    flex-shrink: 0;
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: var(--color-primary);
+  }
+
+  :global(.learning-topic) {
+    gap: 0.5rem;
+
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    :global(.tech-learning-card):hover .learning-icon {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 10%, transparent);
+    }
+
+    :global(.learning-topic):hover {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+    }
+  }
+
+  /* Reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    .learning-icon,
+    :global(.learning-topic) {
+      transition: none;
+    }
+  }
+</style>
