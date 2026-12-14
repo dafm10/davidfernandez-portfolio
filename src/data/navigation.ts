@@ -48,7 +48,7 @@ export const navigation: NavigationItem[] = [
     },
     href: {
       en: "experience/",
-      es: "es/experiencia",
+      es: "/es/experiencia",
     },
   },
   {

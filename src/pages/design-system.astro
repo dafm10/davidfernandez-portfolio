@@ -19,7 +19,13 @@ import Footer from "@/components/layout/Footer.astro";
 import TechCard from "@components/sections/tech-stack/TechCard.astro";
 import TechCategory from "@components/sections/tech-stack/TechCategory.astro";
 import TechLearning from "@components/sections/tech-stack/TechLearning.astro";
+import ExperienceCard from "@components/sections/experience/ExperienceCard.astro";
+import ExperienceTimeline from "@components/sections/experience/ExperienceTimeline.astro";
+import ExperienceMetrics from "@components/sections/experience/ExperienceMetrics.astro";
+import ExperienceCTA from "@components/sections/experience/ExperienceCTA.astro";
+import Experience from "@components/sections/experience/Experience.astro";
 
+import { getPublishedExperiences, getFeaturedExperiences } from "@data/experience";
 import { getTechnologyGroups } from "@data/techStack";
 import {
   ArrowUpRight,
@@ -60,6 +66,18 @@ const technologies = [
   "PostgreSQL",
   "Shopify",
 ];
+
+const professionalExperiences = getPublishedExperiences();
+
+const boostwebExperience = professionalExperiences.find(
+  (experience) => experience.id === "boostweb",
+);
+
+const frikitecExperience = professionalExperiences.find(
+  (experience) => experience.id === "frikitec",
+);
+
+const featuredExperiences = getFeaturedExperiences(3);
 ---
 
 <BaseLayout
@@ -116,31 +134,25 @@ const technologies = [
 
     <section class="space-y-8">
       <p class="text-eyebrow">02 — Typography</p>
-
       <h2 class="text-section-title">Typography scale.</h2>
-
       <div class="space-y-8 rounded-card border border-border bg-surface p-8">
         <div>
           <p class="font-mono text-xs text-text-muted">DISPLAY</p>
-
           <p class="text-display">Building with purpose.</p>
         </div>
 
         <div>
           <p class="font-mono text-xs text-text-muted">SECTION TITLE</p>
-
           <h3 class="text-section-title">Featured projects.</h3>
         </div>
 
         <div>
           <p class="font-mono text-xs text-text-muted">CARD TITLE</p>
-
           <h3 class="text-card-title">Full Stack Development</h3>
         </div>
 
         <div>
           <p class="font-mono text-xs text-text-muted">LEAD TEXT</p>
-
           <p class="text-lead">
             Building scalable digital solutions that connect technology and business.
           </p>
@@ -166,14 +178,10 @@ const technologies = [
 
         <div class="space-y-4">
           <p class="text-eyebrow">Variants</p>
-
           <div class="flex flex-wrap items-center gap-4">
             <Button variant="primary">Primary</Button>
-
             <Button variant="secondary">Secondary</Button>
-
             <Button variant="outline">Outline</Button>
-
             <Button variant="ghost">Ghost</Button>
           </div>
         </div>
@@ -182,12 +190,9 @@ const technologies = [
 
         <div class="space-y-4">
           <p class="text-eyebrow">Sizes</p>
-
           <div class="flex flex-wrap items-center gap-4">
             <Button size="sm">Small</Button>
-
             <Button size="md">Medium</Button>
-
             <Button size="lg">Large</Button>
           </div>
         </div>
@@ -196,7 +201,6 @@ const technologies = [
 
         <div class="space-y-4">
           <p class="text-eyebrow">With icons</p>
-
           <div class="flex flex-wrap items-center gap-4">
             <Button>
               Explore my work
@@ -214,7 +218,6 @@ const technologies = [
 
         <div class="space-y-4">
           <p class="text-eyebrow">Disabled state</p>
-
           <Button disabled>Disabled button</Button>
         </div>
 
@@ -222,7 +225,6 @@ const technologies = [
 
         <div class="max-w-md space-y-4">
           <p class="text-eyebrow">Full width</p>
-
           <Button fullWidth>Full width button</Button>
         </div>
       </div>
@@ -247,15 +249,10 @@ const technologies = [
 
           <div class="flex flex-wrap items-center gap-3">
             <Badge>Default</Badge>
-
             <Badge variant="primary">Featured</Badge>
-
             <Badge variant="success">Live project</Badge>
-
             <Badge variant="warning">In development</Badge>
-
             <Badge variant="error">Unavailable</Badge>
-
             <Badge variant="outline">Open source</Badge>
           </div>
         </div>
@@ -264,7 +261,6 @@ const technologies = [
 
         <div class="space-y-4">
           <p class="text-eyebrow">Technologies</p>
-
           <div class="flex flex-wrap gap-3">
             {technologies.map((technology) => (
               <Badge rounded="default">{technology}</Badge>
@@ -468,11 +464,8 @@ const technologies = [
 
       <div class="flex flex-wrap items-center gap-4">
         <SocialLink platform="github" href={siteConfig.social.github} />
-
         <SocialLink platform="linkedin" href={siteConfig.social.linkedin} />
-
         <SocialLink platform="email" href={`mailto:${siteConfig.email}`} />
-
         <SocialLink platform="website" href={siteConfig.url} />
       </div>
     </Section>
@@ -502,9 +495,7 @@ const technologies = [
 
           <div class="flex flex-wrap gap-3">
             <TechBadge technology="react" showIcon={false} />
-
             <TechBadge technology="typescript" showIcon={false} />
-
             <TechBadge technology="python" showIcon={false} />
           </div>
         </div>
@@ -514,9 +505,7 @@ const technologies = [
 
           <div class="flex flex-wrap gap-3">
             <TechBadge technology="astro" size="sm" />
-
             <TechBadge technology="react" size="sm" />
-
             <TechBadge technology="tailwindcss" size="sm" />
           </div>
         </div>
@@ -544,15 +533,10 @@ const technologies = [
 
           <div class="flex flex-wrap gap-3">
             <StatusBadge status="live" />
-
             <StatusBadge status="development" />
-
             <StatusBadge status="planned" />
-
             <StatusBadge status="completed" />
-
             <StatusBadge status="archived" />
-
             <StatusBadge status="unavailable" />
           </div>
         </div>
@@ -904,6 +888,236 @@ const technologies = [
           <TechLearning showIcon={false} showTopics={false} />
         </div>
       </div>
+    </Section>
+
+    <!-- Professional experience cards -->
+    <Section container={false} spacing="none" id="experience-cards">
+      <SectionHeading
+        eyebrow="Components"
+        title="Experience Cards"
+        description="Reusable professional experience cards with summary and full variants, localized content and measurable achievements."
+      />
+
+      <div class="space-y-12">
+        <!-- Summary variant -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Summary variant</h3>
+
+          {boostwebExperience && (
+            <ExperienceCard
+              id="preview-boostweb-summary"
+              experience={boostwebExperience}
+              locale="en"
+              variant="summary"
+            />
+          )}
+        </div>
+
+        <!-- Full variant -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Full variant</h3>
+
+          {frikitecExperience && (
+            <ExperienceCard
+              id="preview-frikitec-full"
+              experience={frikitecExperience}
+              locale="en"
+              variant="full"
+            />
+          )}
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          {boostwebExperience && (
+            <ExperienceCard
+              id="preview-boostweb-es"
+              experience={boostwebExperience}
+              locale="es"
+              variant="full"
+            />
+          )}
+        </div>
+
+        <!-- Complete professional experience catalog -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Complete experience catalog</h3>
+
+          <div class="space-y-6">
+            {professionalExperiences.map((experience) => (
+              <ExperienceCard
+                id={`preview-catalog-${experience.id}`}
+                experience={experience}
+                locale="en"
+                variant="summary"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Professional experience timeline -->
+    <Section container={false} spacing="none" id="experience-timelines">
+      <SectionHeading
+        eyebrow="Components"
+        title="Experience Timeline"
+        description="Responsive professional timelines with summary and full experience variants."
+      />
+
+      <div class="space-y-12">
+        <!-- Featured experience timeline -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Featured experience timeline</h3>
+
+          <ExperienceTimeline
+            id="preview-featured-timeline"
+            experiences={featuredExperiences}
+            locale="en"
+            variant="summary"
+          />
+        </div>
+
+        <!-- Complete professional timeline -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Complete professional timeline</h3>
+
+          <ExperienceTimeline
+            id="preview-full-timeline"
+            experiences={professionalExperiences}
+            locale="en"
+            variant="full"
+          />
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ExperienceTimeline
+            id="preview-spanish-timeline"
+            experiences={featuredExperiences}
+            locale="es"
+            variant="summary"
+          />
+        </div>
+
+        <!-- Without timeline -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Without timeline</h3>
+
+          <ExperienceTimeline
+            id="preview-no-timeline"
+            experiences={featuredExperiences.slice(0, 2)}
+            locale="en"
+            variant="summary"
+            showTimeline={false}
+            showMetrics={false}
+          />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Professional experience metrics -->
+    <Section container={false} spacing="none" id="professional-metrics">
+      <SectionHeading
+        eyebrow="Components"
+        title="Experience Metrics"
+        description="Responsive professional impact indicators with localized content and multiple display variants."
+      />
+
+      <div class="space-y-10">
+        <!-- Default -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default metrics</h3>
+
+          <ExperienceMetrics id="preview-metrics-default" locale="en" />
+        </div>
+
+        <!-- Compact -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact metrics</h3>
+
+          <ExperienceMetrics
+            id="preview-metrics-compact"
+            locale="en"
+            variant="compact"
+            showHeading={false}
+          />
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ExperienceMetrics id="preview-metrics-es" locale="es" />
+        </div>
+
+        <!-- Without icons -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Without icons</h3>
+
+          <ExperienceMetrics
+            id="preview-metrics-no-icons"
+            locale="en"
+            showIcons={false}
+            variant="compact"
+            showHeading={false}
+          />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Professional experience CTA -->
+    <Section container={false} spacing="none" id="experience-cta">
+      <SectionHeading
+        eyebrow="Components"
+        title="Experience CTA"
+        description="Professional call-to-action with localized navigation, availability status and alignment variants."
+      />
+
+      <div class="space-y-10">
+        <!-- Default -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default CTA</h3>
+
+          <ExperienceCTA locale="en" />
+        </div>
+
+        <!-- Centered -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Centered CTA</h3>
+
+          <ExperienceCTA locale="en" align="center" />
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ExperienceCTA locale="es" />
+        </div>
+
+        <!-- Compact -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact CTA</h3>
+
+          <ExperienceCTA locale="en" showIcon={false} showAvailability={false} showResume={false} />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Complete professional experience section -->
+    <Section container={false} spacing="none" id="experience-section-preview">
+      <SectionHeading
+        eyebrow="Sections"
+        title="Professional Experience"
+        description="Complete professional experience section with metrics, featured timeline and localized navigation."
+      />
+
+      <Experience id="preview-experience" locale="en" showViewAll={false} />
     </Section>
   </div>
 </BaseLayout>

@@ -1,0 +1,133 @@
+---
+import { ArrowRight } from "@lucide/astro";
+
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import Button from "@components/ui/Button.astro";
+import ExperienceMetrics from "./ExperienceMetrics.astro";
+import ExperienceTimeline from "./ExperienceTimeline.astro";
+import ExperienceCTA from "./ExperienceCTA.astro";
+
+import {
+  getExperienceContent,
+  getFeaturedExperiences,
+  getExperienceMetrics,
+} from "@data/experience";
+
+import { navigation } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  limit?: number;
+  showMetrics?: boolean;
+  showTimeline?: boolean;
+  showCardMetrics?: boolean;
+  showAchievements?: boolean;
+  showTechnologies?: boolean;
+  showViewAll?: boolean;
+  showCTA?: boolean;
+  maxAchievements?: number;
+  maxTechnologies?: number;
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  limit = 3,
+  showMetrics = true,
+  showTimeline = true,
+  showCardMetrics = false,
+  showAchievements = true,
+  showTechnologies = true,
+  showViewAll = true,
+  showCTA = false,
+  maxAchievements = 2,
+  maxTechnologies = 5,
+
+  id = "experience",
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getExperienceContent(locale);
+
+// PROFESSIONAL EXPERIENCE DATA
+
+const featuredExperiences = getFeaturedExperiences(Math.max(0, limit));
+
+const metrics = getExperienceMetrics();
+
+// LOCALIZED NAVIGATION
+
+const experienceHref =
+  navigation.find((item) => item.id === "experience")?.href[locale] ??
+  (locale === "es" ? "/es/experiencia/" : "/experience/");
+---
+
+{featuredExperiences.length > 0 && (
+  <Section id={id} background="default" spacing="default" class={className}>
+    <div class="space-y-10 lg:space-y-12">
+      {/* Section heading */}
+      <SectionHeading
+        eyebrow={t.heading.eyebrow}
+        title={t.heading.title}
+        description={t.heading.description}
+        align="left"
+      />
+
+      {/* General professional metrics */}
+      {showMetrics && metrics.length > 0 && (
+        <ExperienceMetrics
+          id={`${id}-metrics`}
+          metrics={metrics}
+          locale={locale}
+          variant="compact"
+          columns={4}
+          showHeading={false}
+          showDescription={false}
+        />
+      )}
+
+      {/* Featured professional timeline */}
+      <ExperienceTimeline
+        id={`${id}-timeline`}
+        experiences={featuredExperiences}
+        locale={locale}
+        variant="summary"
+
+        showTimeline={showTimeline}
+        showMetrics={showCardMetrics}
+        showAchievements={showAchievements}
+        showTechnologies={showTechnologies}
+
+        showResponsibilities={false}
+        showSkills={false}
+        showCategories={false}
+        showDuration={false}
+        showEmploymentType={false}
+
+        maxMetrics={3}
+        maxAchievements={maxAchievements}
+        maxTechnologies={maxTechnologies}
+      />
+
+      {/* View full experience */}
+      {showViewAll && (
+        <div class="flex justify-center">
+          <Button href={experienceHref} variant="outline" size="lg">
+            {t.actions.viewExperience}
+
+            <ArrowRight size={18} stroke-width={1.75} aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+
+      {/* Optional professional CTA */}
+      {showCTA && <ExperienceCTA locale={locale} align="center" />}
+    </div>
+  </Section>
+)}

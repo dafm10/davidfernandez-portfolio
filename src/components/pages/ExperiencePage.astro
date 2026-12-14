@@ -1,0 +1,153 @@
+---
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import PageHeading from "@components/common/PageHeading.astro";
+import Breadcrumbs from "@components/common/Breadcrumbs.astro";
+import ExperienceMetrics from "@components/sections/experience/ExperienceMetrics.astro";
+import ExperienceTimeline from "@components/sections/experience/ExperienceTimeline.astro";
+import ExperienceCTA from "@components/sections/experience/ExperienceCTA.astro";
+
+import {
+  getExperienceContent,
+  getPublishedExperiences,
+  getExperienceMetrics,
+} from "@data/experience";
+
+import { navigation } from "@data/navigation";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  showBreadcrumbs?: boolean;
+  showMetrics?: boolean;
+  showTimeline?: boolean;
+  showCTA?: boolean;
+  showEmploymentType?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+
+  showBreadcrumbs = true,
+  showMetrics = true,
+  showTimeline = true,
+  showCTA = true,
+
+  showEmploymentType = false,
+
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getExperienceContent(locale);
+
+// PROFESSIONAL EXPERIENCE DATA
+
+const experiences = getPublishedExperiences();
+const metrics = getExperienceMetrics();
+
+// LOCALIZED NAVIGATION
+
+const homeNavigation = navigation.find((item) => item.id === "home");
+const experienceNavigation = navigation.find((item) => item.id === "experience");
+
+// BREADCRUMBS
+
+const breadcrumbs = [
+  {
+    label: homeNavigation?.label[locale] ?? (locale === "es" ? "Inicio" : "Home"),
+    href: homeNavigation?.href[locale] ?? (locale === "es" ? "/es/" : "/"),
+  },
+
+  {
+    label: experienceNavigation?.label[locale] ?? t.page.title,
+  },
+];
+---
+
+<div class:list={["min-w-0", className]}>
+  <!-- PAGE INTRODUCTION -->
+
+  <Section id="experience-introduction" background="default" spacing="compact">
+    <div class="space-y-10">
+      <!-- Breadcrumbs -->
+      {showBreadcrumbs && <Breadcrumbs items={breadcrumbs} locale={locale} />}
+
+      <!-- Main page heading -->
+      <PageHeading
+        eyebrow={t.page.heading.eyebrow}
+        title={t.page.heading.title}
+        description={t.page.heading.description}
+        align="left"
+      />
+    </div>
+  </Section>
+
+  <!-- PROFESSIONAL IMPACT -->
+
+  {showMetrics && metrics.length > 0 && (
+    <Section id="professional-impact" background="default" spacing="none" class="pb-16 lg:pb-24">
+      <ExperienceMetrics
+        id="experience-page-metrics"
+        metrics={metrics}
+        locale={locale}
+        variant="default"
+        columns={4}
+        showHeading={false}
+        showIcons={true}
+        showDescription={true}
+      />
+    </Section>
+  )}
+
+  <!-- COMPLETE PROFESSIONAL TIMELINE -->
+
+  {experiences.length > 0 && (
+    <Section id="professional-timeline" background="surface" spacing="default">
+      <div class="space-y-10 lg:space-y-12">
+        <SectionHeading
+          eyebrow={t.page.timeline.eyebrow}
+          title={t.page.timeline.title}
+          description={t.page.timeline.description}
+          align="left"
+        />
+
+        <ExperienceTimeline
+          id="experience-page-timeline"
+          experiences={experiences}
+          locale={locale}
+          variant="full"
+
+          showTimeline={showTimeline}
+          showMetrics={true}
+          showAchievements={true}
+          showResponsibilities={true}
+          showTechnologies={true}
+          showSkills={true}
+          showCategories={true}
+          showDuration={true}
+          showCompanyLink={true}
+          showEmploymentType={showEmploymentType}
+        />
+      </div>
+    </Section>
+  )}
+
+  <!-- PROFESSIONAL CALL TO ACTION -->
+
+  {showCTA && (
+    <Section id="professional-cta" background="default" spacing="default">
+      <ExperienceCTA
+        locale={locale}
+        align="center"
+        showIcon={true}
+        showAvailability={true}
+        showResume={true}
+        showContact={true}
+      />
+    </Section>
+  )}
+</div>

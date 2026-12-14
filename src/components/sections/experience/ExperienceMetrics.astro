@@ -1,0 +1,202 @@
+---
+import { Icon } from "astro-icon/components";
+import Card from "@components/ui/Card.astro";
+import { getExperienceMetrics, getExperienceContent } from "@data/experience";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ExperienceMetric } from "@models/experience";
+
+interface Props {
+  metrics?: ExperienceMetric[];
+  locale?: Locale;
+
+  variant?: "default" | "compact";
+
+  columns?: 2 | 3 | 4;
+
+  showHeading?: boolean;
+  showIcons?: boolean;
+  showDescription?: boolean;
+
+  id?: string;
+  class?: string;
+}
+
+const {
+  metrics = getExperienceMetrics(),
+  locale = getLocaleFromPath(Astro.url.pathname),
+  variant = "default",
+  columns = 4,
+  showHeading = true,
+  showIcons = true,
+  showDescription = variant === "default",
+
+  id = "experience-metrics",
+  class: className,
+} = Astro.props;
+
+// Localized content.
+const t = getExperienceContent(locale);
+
+// Accessible heading identifier.
+const headingId = `${id}-title`;
+
+// Responsive column configuration.
+const columnClasses = {
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4",
+};
+
+// Layout configuration.
+const variantClasses = {
+  default: "gap-4",
+  compact: "gap-2",
+};
+
+const valueClasses = {
+  default: "text-3xl sm:text-4xl",
+  compact: "text-2xl sm:text-3xl",
+};
+---
+
+{metrics.length > 0 && (
+  <section
+    id={id}
+    aria-labelledby={showHeading ? headingId : undefined}
+    aria-label={!showHeading ? t.labels.metrics : undefined}
+    class:list={["min-w-0 space-y-5", className]}
+    data-variant={variant}
+  >
+    {/* Optional section heading */}
+    {showHeading && (
+      <h3 id={headingId} class="text-eyebrow text-primary-light">
+        {t.labels.metrics}
+      </h3>
+    )}
+
+    {/* Professional metrics grid */}
+    <dl class:list={["m-0 grid min-w-0", "items-stretch gap-4 lg:gap-5", columnClasses[columns]]}>
+      {metrics.map((metric) => (
+        <div class="min-w-0">
+          <Card
+            variant="outline"
+            padding={variant === "default" ? "lg" : "md"}
+            class="experience-metric-card h-full"
+          >
+            <div class:list={["flex h-full min-w-0 flex-col", variantClasses[variant]]}>
+              {/* Optional metric icon */}
+              {showIcons && (
+                <div
+                  class:list={[
+                    "metric-icon order-1",
+                    "flex shrink-0",
+                    "items-center justify-center",
+                    "rounded-button",
+                    "border border-primary/20",
+                    "bg-primary/10",
+                    "text-primary-light",
+
+                    variant === "default" ? "size-11" : "size-9",
+                  ]}
+                >
+                  <Icon
+                    name={metric.icon ?? "mdi:chart-line"}
+                    class={variant === "default" ? "size-6" : "size-5"}
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
+
+              {/* Metric label */}
+              <dt
+                class:list={[
+                  "order-3",
+                  "font-medium leading-snug",
+                  "text-text-primary",
+
+                  variant === "default" ? "text-sm" : "text-xs",
+                ]}
+              >
+                {metric.label[locale]}
+              </dt>
+
+              {/* Metric value */}
+              <dd
+                class:list={[
+                  "metric-value order-2",
+                  "m-0",
+                  "font-semibold tracking-tight",
+                  "tabular-nums",
+                  "text-text-primary",
+                  valueClasses[variant],
+                ]}
+              >
+                {metric.value}
+              </dd>
+
+              {/* Optional metric description */}
+              {showDescription && metric.description && (
+                <dd class:list={["order-4 m-0", "text-xs leading-relaxed", "text-text-muted"]}>
+                  {metric.description[locale]}
+                </dd>
+              )}
+            </div>
+          </Card>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}
+
+<style>
+  :global(.experience-metric-card) {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  .metric-icon {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .metric-value {
+    overflow-wrap: anywhere;
+
+    transition: color 200ms ease;
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    :global(.experience-metric-card):hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 5%, transparent);
+    }
+    :global(.experience-metric-card):hover .metric-value {
+      color: var(--color-primary-light);
+    }
+    :global(.experience-metric-card):hover .metric-icon {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    }
+  }
+
+  /* Reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.experience-metric-card),
+    .metric-icon,
+    .metric-value {
+      transition: none;
+    }
+
+    :global(.experience-metric-card):hover {
+      transform: none;
+    }
+  }
+</style>
