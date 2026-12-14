@@ -1,0 +1,246 @@
+---
+import { Languages, CircleCheck } from "@lucide/astro";
+import { getResumeContent, getResumeLanguages } from "@data/resumes";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ResumeLanguage } from "@models/resume";
+
+interface Props {
+  locale?: Locale;
+  selectedLanguage?: ResumeLanguage;
+  variant?: "default" | "compact";
+  showLabel?: boolean;
+  showIcon?: boolean;
+  showLanguageCode?: boolean;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  selectedLanguage = locale,
+  variant = "default",
+  showLabel = true,
+  showIcon = true,
+  showLanguageCode = variant === "default",
+  disabled = false,
+  id = "resume-language-selector",
+  class: className,
+} = Astro.props;
+
+const t = getResumeContent(locale);
+const languages = getResumeLanguages();
+const languageNames: Record<ResumeLanguage, string> = {
+  en: "English",
+  es: "Español",
+};
+
+const labelId = `${id}-label`;
+---
+
+<resume-language-selector
+  id={id}
+  data-selected-language={selectedLanguage}
+  data-variant={variant}
+  class:list={["block min-w-0 space-y-3", className]}
+>
+  {showLabel && (
+    <p id={labelId} class="text-xs font-medium text-text-muted">
+      {t.labels.documentLanguage}
+    </p>
+  )}
+
+  <div
+    role="group"
+    aria-labelledby={showLabel ? labelId : undefined}
+    aria-label={!showLabel ? t.labels.documentLanguage : undefined}
+    class="grid min-w-0 grid-cols-2 gap-2"
+  >
+    {languages.map((language) => {
+      const isSelected = language === selectedLanguage;
+
+      return (
+        <button
+          type="button"
+          data-language={language}
+          aria-pressed={isSelected}
+          disabled={disabled}
+          class:list={[
+            "language-option",
+            "flex min-w-0 items-center gap-2",
+            "rounded-button border",
+            "text-left",
+            "transition-default",
+            variant === "default" ? "min-h-14 p-3" : "min-h-10 px-3 py-2",
+          ]}
+        >
+          {showIcon && (
+            <Languages
+              size={variant === "default" ? 19 : 16}
+              stroke-width={1.75}
+              class="shrink-0"
+              aria-hidden="true"
+            />
+          )}
+
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-medium" lang={language}>
+              {languageNames[language]}
+            </span>
+
+            {showLanguageCode && (
+              <span class="block text-xs text-text-muted">{language.toUpperCase()}</span>
+            )}
+          </span>
+
+          <CircleCheck
+            size={16}
+            stroke-width={1.75}
+            class="selection-indicator shrink-0"
+            aria-hidden="true"
+          />
+        </button>
+      );
+    })}
+  </div>
+</resume-language-selector>
+
+<script>
+  class ResumeLanguageSelector extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+
+      this.addEventListener("click", this.handleClick, {
+        signal: this.controller.signal,
+      });
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+
+    private handleClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const button = event.target.closest<HTMLButtonElement>("button[data-language]");
+
+      if (!button || !this.contains(button) || button.disabled) {
+        return;
+      }
+
+      const language = button.dataset.language;
+
+      if (language !== "en" && language !== "es") {
+        return;
+      }
+
+      this.selectLanguage(language);
+    };
+
+    public selectLanguage(language: "en" | "es", emitEvent = true) {
+      const previousLanguage = this.dataset.selectedLanguage;
+
+      this.dataset.selectedLanguage = language;
+
+      const buttons = this.querySelectorAll<HTMLButtonElement>("button[data-language]");
+
+      buttons.forEach((button) => {
+        const isSelected = button.dataset.language === language;
+
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
+
+      if (emitEvent && previousLanguage !== language) {
+        this.dispatchEvent(
+          new CustomEvent("resume:language-change", {
+            detail: {
+              language,
+              previousLanguage,
+            },
+            bubbles: true,
+            composed: true,
+          }),
+        );
+      }
+    }
+
+    public get selectedLanguage(): "en" | "es" {
+      return this.dataset.selectedLanguage === "es" ? "es" : "en";
+    }
+  }
+
+  if (!customElements.get("resume-language-selector")) {
+    customElements.define("resume-language-selector", ResumeLanguageSelector);
+  }
+</script>
+
+<style>
+  .language-option {
+    color: var(--color-text-secondary);
+
+    background: var(--color-card);
+
+    border-color: var(--color-border);
+
+    cursor: pointer;
+  }
+
+  /* Selected language */
+
+  .language-option[aria-pressed="true"] {
+    color: var(--color-primary-light);
+
+    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+
+    border-color: color-mix(in srgb, var(--color-primary) 65%, transparent);
+  }
+
+  /* Selection indicator */
+
+  .selection-indicator {
+    visibility: hidden;
+    opacity: 0;
+
+    transition: opacity 150ms ease;
+  }
+
+  .language-option[aria-pressed="true"] .selection-indicator {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Hover */
+
+  @media (hover: hover) {
+    .language-option:not(:disabled):hover {
+      border-color: var(--color-primary);
+    }
+  }
+
+  /* Keyboard accessibility */
+
+  .language-option:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  /* Disabled state */
+
+  .language-option:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .language-option,
+    .selection-indicator {
+      transition: none;
+    }
+  }
+</style>

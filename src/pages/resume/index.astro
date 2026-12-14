@@ -1,0 +1,12 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ResumePage from "@components/pages/ResumePage.astro";
+import { getResumeContent } from "@data/resumes";
+
+const locale = "en";
+const t = getResumeContent(locale);
+---
+
+<BaseLayout title={t.page.title} description={t.page.description} lang={locale}>
+  <ResumePage locale={locale} />
+</BaseLayout>

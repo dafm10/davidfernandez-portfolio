@@ -1,0 +1,216 @@
+---
+import { ArrowRight, BriefcaseBusiness, Handshake, Mail } from "@lucide/astro";
+
+import Card from "@components/ui/Card.astro";
+import Button from "@components/ui/Button.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+
+import { siteConfig } from "@data/site";
+import { navigation, contactNavigation } from "@data/navigation";
+import { getResumeContent } from "@data/resumes";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  align?: "left" | "center";
+  showIcon?: boolean;
+  showAvailability?: boolean;
+  showContact?: boolean;
+  showExperience?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  align = "center",
+  showIcon = true,
+  showAvailability = true,
+  showContact = true,
+  showExperience = true,
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getResumeContent(locale);
+
+// LOCALIZED NAVIGATION
+
+const contactHref = contactNavigation.href[locale];
+
+const experienceHref =
+  navigation.find((item) => item.id === "experience")?.href[locale] ??
+  (locale === "es" ? "/es/experiencia/" : "/experience/");
+
+// PROFESSIONAL AVAILABILITY
+
+const isAvailable = siteConfig.availableForWork;
+
+// ALIGNMENT CONFIGURATION
+
+const alignmentClasses = {
+  left: "items-start text-left",
+  center: "items-center text-center",
+};
+
+const actionClasses = {
+  left: "justify-start",
+  center: "justify-center",
+};
+---
+
+<div class:list={["min-w-0", className]}>
+  <Card variant="outline" padding="lg" class="resume-cta relative isolate overflow-hidden">
+    <div
+      class:list={[
+        "relative z-10",
+        "flex flex-col gap-6",
+        "py-4 sm:py-6 lg:px-8",
+        alignmentClasses[align],
+      ]}
+    >
+      <!-- CTA icon -->
+
+      {showIcon && (
+        <div
+          class:list={[
+            "cta-icon",
+            "flex size-14 shrink-0",
+            "items-center justify-center",
+            "rounded-card",
+            "border border-primary/20",
+            "bg-primary/10",
+            "text-primary-light",
+          ]}
+        >
+          <Handshake size={28} stroke-width={1.75} aria-hidden="true" />
+        </div>
+      )}
+
+      <!-- CTA content -->
+
+      <div class="max-w-3xl space-y-4">
+        <p class="text-eyebrow text-primary-light">{t.cta.eyebrow}</p>
+
+        <h2
+          class:list={[
+            "text-2xl font-semibold",
+            "leading-tight tracking-tight",
+            "text-text-primary",
+            "sm:text-3xl lg:text-4xl",
+          ]}
+        >
+          {t.cta.title}
+        </h2>
+
+        <p class:list={["text-sm leading-relaxed", "text-text-secondary", "sm:text-base"]}>
+          {t.cta.description}
+        </p>
+      </div>
+
+      <!-- Professional availability -->
+
+      {showAvailability && isAvailable && (
+        <StatusBadge status="available" label={t.cta.availability} pulse={true} />
+      )}
+
+      <!-- CTA actions -->
+
+      {(showContact || showExperience) && (
+        <div
+          class:list={[
+            "flex w-full flex-col gap-3",
+            "sm:w-auto sm:flex-row sm:flex-wrap",
+            actionClasses[align],
+          ]}
+        >
+          {/* Contact action */}
+
+          {showContact && (
+            <Button
+              href={contactHref}
+              variant="primary"
+              size="lg"
+              class="whitespace-normal text-center"
+            >
+              <Mail size={18} stroke-width={1.75} class="shrink-0" aria-hidden="true" />
+
+              {t.actions.contact}
+
+              <ArrowRight size={16} stroke-width={1.75} class="shrink-0" aria-hidden="true" />
+            </Button>
+          )}
+
+          {/* Professional experience action */}
+
+          {showExperience && (
+            <Button
+              href={experienceHref}
+              variant="outline"
+              size="lg"
+              class="whitespace-normal text-center"
+            >
+              <BriefcaseBusiness
+                size={18}
+                stroke-width={1.75}
+                class="shrink-0"
+                aria-hidden="true"
+              />
+
+              {t.actions.viewExperience}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  </Card>
+</div>
+
+<style>
+  /* Decorative background */
+
+  :global(.resume-cta)::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background: radial-gradient(
+      ellipse at top center,
+      color-mix(in srgb, var(--color-primary) 9%, transparent),
+      transparent 70%
+    );
+
+    content: "";
+    pointer-events: none;
+  }
+
+  /* CTA icon */
+
+  .cta-icon {
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    :global(.resume-cta):hover .cta-icon {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+
+      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+
+      box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 10%, transparent);
+    }
+  }
+
+  /* Reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-icon {
+      transition: none;
+    }
+  }
+</style>

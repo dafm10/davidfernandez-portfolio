@@ -1,0 +1,446 @@
+---
+import { Download, ExternalLink, FileText, X } from "@lucide/astro";
+import { getResumeContent } from "@data/resumes";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  id = "resume-preview",
+  class: className,
+} = Astro.props;
+
+const t = getResumeContent(locale);
+
+const titleId = `${id}-title`;
+const descriptionId = `${id}-description`;
+---
+
+<resume-preview id={id} class:list={["block", className]} data-resume-preview>
+  <dialog
+    class="resume-preview-dialog"
+    aria-labelledby={titleId}
+    aria-describedby={descriptionId}
+    data-preview-dialog
+  >
+    <div class="preview-layout">
+      <!-- Modal header -->
+
+      <header class="flex shrink-0 items-start gap-3 border-b border-border p-4 sm:p-5">
+        <div class="flex size-11 shrink-0 items-center justify-center rounded-button border border-primary/20 bg-primary/10 text-primary-light">
+          <FileText size={22} stroke-width={1.75} aria-hidden="true" />
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-1">
+          <h2 id={titleId} class="text-card-title leading-snug" data-preview-title>
+            {t.preview.title}
+          </h2>
+
+          <p id={descriptionId} class="text-xs leading-relaxed text-text-muted">
+            {t.preview.description}
+          </p>
+
+          <p class="text-xs text-primary-light" data-preview-metadata />
+        </div>
+
+        <!-- Close preview -->
+
+        <button
+          type="button"
+          class="preview-close flex size-10 shrink-0 items-center justify-center rounded-button border border-border text-text-secondary"
+          aria-label={t.actions.closePreview}
+          title={t.actions.closePreview}
+          data-preview-close
+          autofocus
+        >
+          <X size={21} stroke-width={1.75} aria-hidden="true" />
+        </button>
+      </header>
+
+      <!-- Document toolbar -->
+
+      <div class="flex shrink-0 flex-wrap items-center justify-end gap-3 border-b border-border p-3 sm:px-5">
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          class="preview-external-link inline-flex min-h-10 items-center justify-center gap-2 rounded-button border border-border px-3 text-xs font-medium text-text-secondary"
+          data-preview-external
+        >
+          <ExternalLink size={16} stroke-width={1.75} aria-hidden="true" />
+
+          {t.actions.openInNewTab}
+        </a>
+
+        <a
+          class="preview-download inline-flex min-h-10 items-center justify-center gap-2 rounded-button bg-primary-dark px-4 text-xs font-medium text-white"
+          data-preview-download
+        >
+          <Download size={16} stroke-width={1.75} aria-hidden="true" />
+
+          {t.actions.download}
+        </a>
+      </div>
+
+      <!-- PDF viewer -->
+
+      <div class="preview-document-container">
+        <iframe class="preview-document-frame" title={t.preview.title} data-preview-frame />
+      </div>
+
+      <!-- Browser compatibility notice -->
+
+      <footer class="shrink-0 border-t border-border px-4 py-3 text-center">
+        <p class="text-xs leading-relaxed text-text-muted">{t.preview.fallback}</p>
+      </footer>
+    </div>
+  </dialog>
+</resume-preview>
+
+<script>
+  class ResumePreview extends HTMLElement {
+    private controller?: AbortController;
+
+    private dialog?: HTMLDialogElement;
+    private frame?: HTMLIFrameElement;
+
+    private previousFocus?: HTMLElement;
+    private previousBodyOverflow = "";
+    private scrollLocked = false;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+
+      this.dialog = this.querySelector<HTMLDialogElement>("[data-preview-dialog]") ?? undefined;
+
+      this.frame = this.querySelector<HTMLIFrameElement>("[data-preview-frame]") ?? undefined;
+
+      const signal = this.controller.signal;
+
+      document.addEventListener("click", this.handleTrigger, { signal });
+
+      this.addEventListener("click", this.handleInternalClick, { signal });
+
+      this.dialog?.addEventListener("close", this.handleClose, { signal });
+
+      this.dialog?.addEventListener("click", this.handleBackdropClick, { signal });
+    }
+
+    disconnectedCallback() {
+      if (this.dialog?.open) {
+        this.dialog.close();
+      }
+
+      this.controller?.abort();
+      this.resetPreview();
+    }
+
+    // Open the viewer from a resume card.
+
+    private handleTrigger = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const trigger = event.target.closest<HTMLAnchorElement>("a[data-resume-preview-trigger]");
+
+      if (!trigger) {
+        return;
+      }
+
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      // Each trigger can target a specific viewer.
+
+      const targetId = trigger.dataset.resumePreviewTrigger;
+
+      if (targetId && targetId !== this.id) {
+        return;
+      }
+
+      if (
+        !this.dialog ||
+        !this.frame ||
+        this.dialog.open ||
+        typeof this.dialog.showModal !== "function"
+      ) {
+        return;
+      }
+
+      const href = trigger.getAttribute("href");
+
+      if (!href) {
+        return;
+      }
+
+      // Validate the document URL.
+
+      let documentUrl: URL;
+
+      try {
+        documentUrl = new URL(href, window.location.origin);
+      } catch {
+        return;
+      }
+
+      if (
+        documentUrl.origin !== window.location.origin ||
+        !documentUrl.pathname.startsWith("/resumes/") ||
+        !documentUrl.pathname.toLowerCase().endsWith(".pdf")
+      ) {
+        return;
+      }
+
+      const title = trigger.dataset.resumeTitle ?? "PDF";
+
+      const metadata = trigger.dataset.resumeMetadata ?? "PDF";
+
+      const filename =
+        trigger.dataset.resumeFilename ?? documentUrl.pathname.split("/").pop() ?? "resume.pdf";
+
+      this.previousFocus = trigger;
+
+      this.updatePreview(documentUrl.href, title, metadata, filename);
+
+      try {
+        this.dialog.showModal();
+      } catch {
+        this.resetPreview();
+        return;
+      }
+
+      event.preventDefault();
+
+      this.previousBodyOverflow = document.body.style.overflow;
+
+      document.body.style.overflow = "hidden";
+      this.scrollLocked = true;
+    };
+
+    // Update the selected PDF and toolbar.
+
+    private updatePreview(path: string, title: string, metadata: string, filename: string) {
+      const titleElement = this.querySelector<HTMLElement>("[data-preview-title]");
+
+      const metadataElement = this.querySelector<HTMLElement>("[data-preview-metadata]");
+
+      const externalLink = this.querySelector<HTMLAnchorElement>("[data-preview-external]");
+
+      const downloadLink = this.querySelector<HTMLAnchorElement>("[data-preview-download]");
+
+      if (titleElement) {
+        titleElement.textContent = title;
+      }
+
+      if (metadataElement) {
+        metadataElement.textContent = metadata;
+      }
+
+      if (externalLink) {
+        externalLink.href = path;
+      }
+
+      if (downloadLink) {
+        downloadLink.href = path;
+        downloadLink.download = filename;
+      }
+
+      if (this.frame) {
+        this.frame.title = title;
+        this.frame.src = path;
+      }
+    }
+
+    // Close button.
+
+    private handleInternalClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const closeButton = event.target.closest("[data-preview-close]");
+
+      if (closeButton && this.contains(closeButton)) {
+        this.dialog?.close();
+      }
+    };
+
+    // Close when clicking outside the modal.
+
+    private handleBackdropClick = (event: MouseEvent) => {
+      if (this.dialog && event.target === this.dialog) {
+        const rect = this.dialog.getBoundingClientRect();
+
+        const isOutside =
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom;
+
+        if (isOutside) {
+          this.dialog.close();
+        }
+      }
+    };
+
+    // Restore page state.
+
+    private handleClose = () => {
+      this.resetPreview();
+    };
+
+    private resetPreview() {
+      if (this.frame) {
+        this.frame.removeAttribute("src");
+      }
+
+      const links = this.querySelectorAll<HTMLAnchorElement>(
+        "[data-preview-external], [data-preview-download]",
+      );
+
+      links.forEach((link) => {
+        link.removeAttribute("href");
+      });
+
+      if (this.scrollLocked) {
+        document.body.style.overflow = this.previousBodyOverflow;
+
+        this.scrollLocked = false;
+      }
+
+      if (this.previousFocus?.isConnected) {
+        this.previousFocus.focus({
+          preventScroll: true,
+        });
+      }
+
+      this.previousFocus = undefined;
+    }
+  }
+
+  if (!customElements.get("resume-preview")) {
+    customElements.define("resume-preview", ResumePreview);
+  }
+</script>
+
+<style>
+  .resume-preview-dialog {
+    position: fixed;
+    inset: 0;
+
+    width: min(1100px, calc(100% - 2rem));
+    height: min(900px, 90dvh);
+
+    max-width: none;
+    max-height: none;
+
+    margin: auto;
+    padding: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+
+    box-shadow: 0 24px 100px rgb(0 0 0 / 50%);
+  }
+
+  .resume-preview-dialog:not([open]) {
+    display: none;
+  }
+
+  .resume-preview-dialog::backdrop {
+    background: rgb(0 0 0 / 80%);
+    backdrop-filter: blur(6px);
+  }
+
+  .preview-layout {
+    display: flex;
+    flex-direction: column;
+
+    height: 100%;
+    min-height: 0;
+  }
+
+  .preview-document-container {
+    flex: 1;
+    min-height: 0;
+
+    overflow: hidden;
+
+    background: #27272a;
+  }
+
+  .preview-document-frame {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    border: 0;
+  }
+
+  .preview-close,
+  .preview-external-link,
+  .preview-download {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .preview-close:hover,
+    .preview-external-link:hover {
+      background: var(--color-card);
+      border-color: var(--color-primary);
+      color: var(--color-text-primary);
+    }
+
+    .preview-download:hover {
+      background: var(--color-primary);
+    }
+  }
+
+  .preview-close:focus-visible,
+  .preview-external-link:focus-visible,
+  .preview-download:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 639px) {
+    .resume-preview-dialog {
+      width: calc(100% - 1rem);
+      height: calc(100dvh - 1rem);
+
+      border-radius: var(--radius-card);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preview-close,
+    .preview-external-link,
+    .preview-download {
+      transition: none;
+    }
+  }
+</style>
