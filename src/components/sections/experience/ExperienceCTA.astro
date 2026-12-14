@@ -1,0 +1,185 @@
+---
+import { ArrowRight, FileText, Handshake, Mail } from "@lucide/astro";
+import Card from "@components/ui/Card.astro";
+import Button from "@components/ui/Button.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+import { siteConfig } from "@data/site";
+import { navigation, contactNavigation } from "@data/navigation";
+import { getExperienceContent } from "@data/experience";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  align?: "left" | "center";
+  showIcon?: boolean;
+  showAvailability?: boolean;
+  showResume?: boolean;
+  showContact?: boolean;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+  align = "left",
+  showIcon = true,
+  showAvailability = true,
+  showResume = true,
+  showContact = true,
+  class: className,
+} = Astro.props;
+
+// Localized content.
+const t = getExperienceContent(locale);
+
+// Resolve localized navigation links.
+const resumeHref =
+  navigation.find((item) => item.id === "resume")?.href[locale] ??
+  (locale === "es" ? "/es/curriculum/" : "/resume/");
+
+const contactHref = contactNavigation.href[locale];
+
+// Global professional availability.
+const isAvailable = siteConfig.availableForWork;
+
+// Alignment variants.
+const alignmentClasses = {
+  left: "items-start text-left",
+  center: "items-center text-center",
+};
+
+const actionClasses = {
+  left: "justify-start",
+  center: "justify-center",
+};
+---
+
+<div class:list={["min-w-0", className]}>
+  <Card variant="outline" padding="lg" class="experience-cta relative isolate overflow-hidden">
+    <div
+      class:list={[
+        "relative z-10",
+        "flex flex-col gap-6",
+        "py-2 sm:py-4 lg:px-4",
+        alignmentClasses[align],
+      ]}
+    >
+      <!-- CTA icon -->
+      {showIcon && (
+        <div
+          class:list={[
+            "cta-icon",
+            "flex size-14 shrink-0",
+            "items-center justify-center",
+            "rounded-card",
+            "border border-primary/20",
+            "bg-primary/10",
+            "text-primary-light",
+          ]}
+        >
+          <Handshake size={28} stroke-width={1.75} aria-hidden="true" />
+        </div>
+      )}
+
+      <!-- CTA content -->
+      <div class="max-w-3xl space-y-4">
+        <p class="text-eyebrow text-primary-light">{t.cta.eyebrow}</p>
+
+        <h3
+          class:list={[
+            "text-2xl font-semibold",
+            "leading-tight tracking-tight",
+            "text-text-primary",
+            "sm:text-3xl lg:text-4xl",
+          ]}
+        >
+          {t.cta.title}
+        </h3>
+
+        <p class:list={["text-sm leading-relaxed", "text-text-secondary", "sm:text-base"]}>
+          {t.cta.description}
+        </p>
+      </div>
+
+      <!-- Professional availability -->
+      {showAvailability && isAvailable && (
+        <StatusBadge status="available" label={t.cta.availability} pulse={true} />
+      )}
+
+      <!-- CTA actions -->
+      {(showResume || showContact) && (
+        <div
+          class:list={[
+            "flex w-full flex-col gap-3",
+            "sm:w-auto sm:flex-row sm:flex-wrap",
+            actionClasses[align],
+          ]}
+        >
+          {showResume && (
+            <Button href={resumeHref} variant="primary" size="lg">
+              <FileText size={18} stroke-width={1.75} aria-hidden="true" />
+
+              {t.actions.viewResume}
+
+              <ArrowRight size={16} stroke-width={1.75} aria-hidden="true" />
+            </Button>
+          )}
+
+          {showContact && (
+            <Button href={contactHref} variant="outline" size="lg">
+              <Mail size={18} stroke-width={1.75} aria-hidden="true" />
+
+              {t.actions.contact}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  </Card>
+</div>
+
+<style>
+  /* Decorative background */
+
+  :global(.experience-cta)::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background: radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--color-primary) 9%, transparent),
+      transparent 65%
+    );
+
+    content: "";
+    pointer-events: none;
+  }
+
+  /* CTA icon */
+
+  .cta-icon {
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    :global(.experience-cta):hover .cta-icon {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 10%, transparent);
+    }
+  }
+
+  /* Reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-icon {
+      transition: none;
+    }
+  }
+</style>

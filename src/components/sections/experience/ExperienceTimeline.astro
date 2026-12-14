@@ -1,0 +1,240 @@
+---
+import ExperienceCard from "./ExperienceCard.astro";
+
+import { getPublishedExperiences, getExperienceContent } from "@data/experience";
+
+import { getLocaleFromPath } from "@i18n/utils";
+
+import type { Locale } from "@data/navigation";
+import type { Experience } from "@models/experience";
+
+interface Props {
+  experiences?: Experience[];
+  locale?: Locale;
+
+  variant?: "summary" | "full";
+
+  showTimeline?: boolean;
+  showMetrics?: boolean;
+  showAchievements?: boolean;
+  showResponsibilities?: boolean;
+  showTechnologies?: boolean;
+  showSkills?: boolean;
+  showCategories?: boolean;
+  showDuration?: boolean;
+  showCompanyLink?: boolean;
+  showEmploymentType?: boolean;
+
+  maxMetrics?: number;
+  maxAchievements?: number;
+  maxTechnologies?: number;
+
+  id?: string;
+  class?: string;
+}
+
+const {
+  experiences = getPublishedExperiences(),
+  locale = getLocaleFromPath(Astro.url.pathname),
+
+  variant = "summary",
+
+  showTimeline = true,
+  showMetrics = true,
+  showAchievements = true,
+  showResponsibilities = variant === "full",
+  showTechnologies = true,
+  showSkills = variant === "full",
+  showCategories = variant === "full",
+  showDuration = variant === "full",
+  showCompanyLink = true,
+  showEmploymentType = variant === "full",
+
+  maxMetrics = variant === "summary" ? 3 : Infinity,
+  maxAchievements = variant === "summary" ? 2 : Infinity,
+  maxTechnologies = variant === "summary" ? 5 : Infinity,
+
+  id = "experience-timeline",
+  class: className,
+} = Astro.props;
+
+// Localized content.
+const t = getExperienceContent(locale);
+
+// Sort experiences without mutating the original array.
+const orderedExperiences = [...experiences].sort((a, b) => a.visibility.order - b.visibility.order);
+---
+
+{orderedExperiences.length > 0 && (
+  <ol
+    id={id}
+    aria-label={t.page.title}
+    class:list={["experience-timeline", "m-0 min-w-0 list-none p-0", className]}
+    data-variant={variant}
+    data-show-timeline={String(showTimeline)}
+  >
+    {orderedExperiences.map((experience, index) => {
+      const isCurrent = !experience.period.end;
+
+      const isLast = index === orderedExperiences.length - 1;
+
+      return (
+        <li class:list={["timeline-item", "relative min-w-0", !isLast && "pb-6 sm:pb-8"]}>
+          {showTimeline && (
+            <div class="timeline-track" aria-hidden="true">
+              <span class="timeline-marker" data-current={String(isCurrent)} />
+
+              {!isLast && <span class="timeline-connector" />}
+            </div>
+          )}
+
+          <div class="timeline-content min-w-0">
+            <ExperienceCard
+              id={`${id}-${experience.id}`}
+              experience={experience}
+              locale={locale}
+              variant={variant}
+
+              showMetrics={showMetrics}
+              showAchievements={showAchievements}
+              showResponsibilities={showResponsibilities}
+              showTechnologies={showTechnologies}
+              showSkills={showSkills}
+              showCategories={showCategories}
+              showDuration={showDuration}
+              showCompanyLink={showCompanyLink}
+              showEmploymentType={showEmploymentType}
+
+              maxMetrics={maxMetrics}
+              maxAchievements={maxAchievements}
+              maxTechnologies={maxTechnologies}
+            />
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+)}
+
+<style>
+  /* Timeline layout */
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+
+  /* Timeline track */
+
+  .timeline-track {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    min-height: 100%;
+
+    padding-top: 1.75rem;
+  }
+
+  /* Timeline marker */
+
+  .timeline-marker {
+    position: relative;
+    z-index: 2;
+
+    display: block;
+    flex-shrink: 0;
+
+    width: 14px;
+    height: 14px;
+
+    border: 3px solid var(--color-background);
+    border-radius: 50%;
+
+    background: var(--color-primary);
+
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+
+  /* Current professional position */
+
+  .timeline-marker[data-current="true"] {
+    background: var(--color-success);
+
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 35%, transparent);
+  }
+
+  /* Timeline connector */
+
+  .timeline-connector {
+    position: absolute;
+
+    top: calc(1.75rem + 14px);
+    bottom: -1.75rem;
+    left: 50%;
+
+    width: 2px;
+
+    background: var(--color-border);
+
+    transform: translateX(-50%);
+  }
+
+  /* Timeline content */
+
+  .timeline-content {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* Timeline disabled */
+
+  .experience-timeline[data-show-timeline="false"] .timeline-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Desktop layout */
+
+  @media (min-width: 640px) {
+    .timeline-item {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      column-gap: 1.5rem;
+    }
+
+    .timeline-track {
+      padding-top: 2rem;
+    }
+
+    .timeline-marker {
+      width: 16px;
+      height: 16px;
+    }
+
+    .timeline-connector {
+      top: calc(2rem + 16px);
+      bottom: -2rem;
+    }
+  }
+
+  /* Mobile layout */
+
+  @media (max-width: 639px) {
+    .timeline-item {
+      grid-template-columns: 1rem minmax(0, 1fr);
+      column-gap: 0.75rem;
+    }
+
+    .timeline-marker {
+      width: 12px;
+      height: 12px;
+      border-width: 2px;
+    }
+
+    .timeline-connector {
+      top: calc(1.75rem + 12px);
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ExperiencePage from "@components/pages/ExperiencePage.astro";
+import { getExperienceContent } from "@data/experience";
+
+const locale = "es";
+const { page } = getExperienceContent(locale);
+---
+
+<BaseLayout title={page.title} description={page.description} lang={locale}>
+  <ExperiencePage locale={locale} />
+</BaseLayout>

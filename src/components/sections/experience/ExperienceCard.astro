@@ -1,0 +1,421 @@
+---
+import {
+  ArrowUpRight,
+  BriefcaseBusiness,
+  CalendarDays,
+  CircleCheck,
+  ChevronRight,
+  CodeXml,
+  MapPin,
+  Monitor,
+  Server,
+  ShoppingBag,
+  Users,
+} from "@lucide/astro";
+
+import Card from "@components/ui/Card.astro";
+import Badge from "@components/ui/Badge.astro";
+import TechBadge from "@components/ui/TechBadge.astro";
+
+import {
+  getExperienceContent,
+  formatExperiencePeriod,
+  formatExperienceDuration,
+  experienceCategories,
+  employmentTypes,
+  workModes,
+} from "@data/experience";
+
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { Experience, ExperienceCategory } from "@models/experience";
+
+interface Props {
+  experience: Experience;
+  locale?: Locale;
+  variant?: "summary" | "full";
+
+  showMetrics?: boolean;
+  showAchievements?: boolean;
+  showResponsibilities?: boolean;
+  showTechnologies?: boolean;
+  showSkills?: boolean;
+  showCategories?: boolean;
+  showDuration?: boolean;
+  showCompanyLink?: boolean;
+  showEmploymentType?: boolean;
+
+  maxMetrics?: number;
+  maxAchievements?: number;
+  maxTechnologies?: number;
+
+  id?: string;
+  class?: string;
+}
+
+const {
+  experience,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  variant = "summary",
+
+  showMetrics = true,
+  showAchievements = true,
+  showResponsibilities = variant === "full",
+  showTechnologies = true,
+  showSkills = variant === "full",
+  showCategories = variant === "full",
+  showDuration = variant === "full",
+  showCompanyLink = true,
+  showEmploymentType = variant === "full",
+
+  maxMetrics = variant === "summary" ? 3 : Infinity,
+  maxAchievements = variant === "summary" ? 2 : Infinity,
+  maxTechnologies = variant === "summary" ? 5 : Infinity,
+
+  id = `experience-${experience.id}`,
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getExperienceContent(locale);
+const content = experience.content[locale];
+const company = experience.company;
+const isCurrent = !experience.period.end;
+const period = formatExperiencePeriod(experience.period, locale);
+const duration = formatExperienceDuration(experience.period, locale);
+
+// CATEGORY ICONS
+
+const categoryIcons = {
+  development: CodeXml,
+  ecommerce: ShoppingBag,
+  management: BriefcaseBusiness,
+  sales: Users,
+  consulting: Monitor,
+  "it-support": Server,
+} satisfies Record<ExperienceCategory, typeof CodeXml>;
+
+const primaryCategory = experience.categories[0];
+const ExperienceIcon = primaryCategory ? categoryIcons[primaryCategory] : BriefcaseBusiness;
+
+// VISIBLE CONTENT
+
+const metrics = (experience.metrics ?? []).slice(0, Math.max(0, maxMetrics));
+const achievements = content.achievements.slice(0, Math.max(0, maxAchievements));
+const technologies = (experience.technologies ?? []).slice(0, Math.max(0, maxTechnologies));
+const remainingTechnologies = Math.max(
+  0,
+  (experience.technologies?.length ?? 0) - technologies.length,
+);
+
+const headingId = `${id}-title`;
+---
+
+<article
+  id={id}
+  aria-labelledby={headingId}
+  data-experience={experience.id}
+  data-variant={variant}
+  class:list={["min-w-0 scroll-mt-28", className]}
+>
+  <Card variant="outline" padding="lg" class="experience-card h-full">
+    <div class="flex flex-col gap-6">
+      <!-- Experience header -->
+      <header class="flex flex-col items-start gap-4 sm:flex-row">
+        <!-- Experience icon -->
+        <div
+          class:list={[
+            "experience-icon",
+            "flex size-14 shrink-0",
+            "items-center justify-center",
+            "rounded-card",
+            "border border-primary/20",
+            "bg-primary/10",
+            "text-primary-light",
+          ]}
+        >
+          <ExperienceIcon size={26} stroke-width={1.75} aria-hidden="true" />
+        </div>
+
+        <!-- Header content -->
+        <div class="min-w-0 flex-1 space-y-3">
+          <!-- Period and current position -->
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-2 text-xs text-text-muted">
+              <CalendarDays size={14} stroke-width={1.75} aria-hidden="true" />
+
+              <time datetime={experience.period.start}>{period.split(" — ")[0]}</time>
+
+              <span aria-hidden="true">—</span>
+
+              {experience.period.end ? (
+                <time datetime={experience.period.end}>{period.split(" — ")[1]}</time>
+              ) : (
+                <span>{t.labels.present}</span>
+              )}
+            </span>
+
+            {isCurrent && (
+              <Badge variant="success" size="sm" rounded="full">
+                <span class="current-position-dot" aria-hidden="true" />
+
+                {t.labels.currentPosition}
+              </Badge>
+            )}
+          </div>
+
+          <!-- Role -->
+          <h3
+            id={headingId}
+            class:list={["text-card-title", "leading-snug", variant === "full" && "sm:text-xl"]}
+          >
+            {content.role}
+          </h3>
+
+          <!-- Company -->
+          <div class="flex flex-wrap items-center gap-2">
+            {showCompanyLink && company.website ? (
+              <a
+                href={company.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  "inline-flex items-center gap-1.5",
+                  "font-medium text-primary-light",
+                  "transition-default",
+                  "hover:text-primary",
+                  "hover:underline",
+                ]}
+              >
+                {company.name}
+
+                <ArrowUpRight size={14} stroke-width={1.75} aria-hidden="true" />
+              </a>
+            ) : (
+              <span class="font-medium text-primary-light">{company.name}</span>
+            )}
+          </div>
+
+          <!-- Employment information -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <MapPin size={14} stroke-width={1.75} aria-hidden="true" />
+
+              {company.location[locale]}
+            </span>
+
+            {showEmploymentType && (
+              <span>{employmentTypes[experience.employmentType][locale]}</span>
+            )}
+
+            {experience.workMode && <span>{workModes[experience.workMode][locale]}</span>}
+
+            {showDuration && <span>{duration}</span>}
+          </div>
+
+          <!-- Industry -->
+          {variant === "full" && company.industry && (
+            <p class="text-xs text-text-muted">{company.industry[locale]}</p>
+          )}
+        </div>
+      </header>
+
+      <!-- Experience description -->
+      <div class="space-y-2">
+        {variant === "full" && content.headline && (
+          <p class="font-medium text-text-primary">{content.headline}</p>
+        )}
+
+        <p
+          class:list={[
+            "text-sm leading-relaxed",
+            "text-text-secondary",
+            variant === "full" && "sm:text-base",
+          ]}
+        >
+          {content.description}
+        </p>
+      </div>
+
+      <!-- Experience categories -->
+      {showCategories && experience.categories.length > 0 && (
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+          {experience.categories.map((category) => (
+            <li>
+              <Badge variant="primary" size="sm">
+                {experienceCategories[category][locale]}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <!-- Professional metrics -->
+      {showMetrics && metrics.length > 0 && (
+        <div class="space-y-3">
+          {variant === "full" && <h4 class="experience-section-title">{t.labels.metrics}</h4>}
+
+          <dl class:list={["grid min-w-0 grid-cols-1 gap-3", "sm:grid-cols-2 lg:grid-cols-3"]}>
+            {metrics.map((metric) => (
+              <div
+                class:list={[
+                  "flex min-w-0 flex-col gap-2",
+                  "rounded-button",
+                  "border border-border",
+                  "bg-card p-4",
+                ]}
+              >
+                <dt class="order-2 text-xs leading-relaxed text-text-muted">
+                  {metric.label[locale]}
+                </dt>
+
+                <dd
+                  class:list={[
+                    "order-1",
+                    "text-2xl font-semibold",
+                    "tracking-tight tabular-nums",
+                    "text-primary-light",
+                  ]}
+                >
+                  {metric.value}
+                </dd>
+
+                {variant === "full" && metric.description && (
+                  <dd class="order-3 text-xs leading-relaxed text-text-muted">
+                    {metric.description[locale]}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      <!-- Key responsibilities -->
+      {showResponsibilities && content.responsibilities.length > 0 && (
+        <div class="space-y-4 border-t border-border pt-6">
+          <h4 class="experience-section-title">{t.labels.responsibilities}</h4>
+
+          <ul class="m-0 list-none space-y-3 p-0">
+            {content.responsibilities.map((responsibility) => (
+              <li class="flex items-start gap-3">
+                <ChevronRight
+                  size={17}
+                  stroke-width={1.75}
+                  class="mt-0.5 shrink-0 text-primary-light"
+                  aria-hidden="true"
+                />
+
+                <span class="text-sm leading-relaxed text-text-secondary">{responsibility}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- Key achievements -->
+      {showAchievements && achievements.length > 0 && (
+        <div class="space-y-4 border-t border-border pt-6">
+          <h4 class="experience-section-title">{t.labels.achievements}</h4>
+
+          <ul class="m-0 list-none space-y-3 p-0">
+            {achievements.map((achievement) => (
+              <li class="flex items-start gap-3">
+                <CircleCheck
+                  size={17}
+                  stroke-width={1.75}
+                  class="mt-0.5 shrink-0 text-success"
+                  aria-hidden="true"
+                />
+
+                <span class="text-sm leading-relaxed text-text-secondary">{achievement}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- Technologies -->
+      {showTechnologies && technologies.length > 0 && (
+        <div class="space-y-3">
+          <h4 class="experience-section-title">{t.labels.technologies}</h4>
+
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+            {technologies.map((technology) => (
+              <li>
+                <TechBadge technology={technology} size="sm" />
+              </li>
+            ))}
+
+            {remainingTechnologies > 0 && (
+              <li>
+                <Badge variant="outline" size="sm">
+                  +{remainingTechnologies}
+                </Badge>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      <!-- Professional skills -->
+      {showSkills && content.skills.length > 0 && (
+        <div class="space-y-3">
+          <h4 class="experience-section-title">{t.labels.skills}</h4>
+
+          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+            {content.skills.map((skill) => (
+              <li>
+                <Badge variant="outline" size="sm" rounded="full">
+                  {skill}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </Card>
+</article>
+
+<style>
+  .experience-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .experience-icon {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .current-position-dot {
+    display: inline-block;
+    flex-shrink: 0;
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: var(--color-success);
+  }
+
+  @media (hover: hover) {
+    article:hover .experience-icon {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+
+      box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 10%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-icon {
+      transition: none;
+    }
+  }
+</style>
