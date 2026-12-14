@@ -30,7 +30,17 @@ import ResumeGrid from "@components/sections/resume/ResumeGrid.astro";
 import ResumePreview from "@components/sections/resume/ResumePreview.astro";
 import ResumeCTA from "@components/sections/resume/ResumeCTA.astro";
 import Resume from "@components/sections/resume/Resume.astro";
+import ContactInfo from "@components/sections/contact/ContactInfo.astro";
+import ContactCard from "@components/sections/contact/ContactCard.astro";
+import ContactAvailability from "@components/sections/contact/ContactAvailability.astro";
+import ContactForm from "@components/sections/contact/ContactForm.astro";
 
+import { getContactAvailability } from "@data/contact";
+import {
+  getPublishedContactMethods,
+  getFeaturedContactMethods,
+  getContactMethodById,
+} from "@data/contact";
 import { getPublishedResumes, getPrimaryResume } from "@data/resumes";
 import { getPublishedExperiences, getFeaturedExperiences } from "@data/experience";
 import { getTechnologyGroups } from "@data/techStack";
@@ -87,6 +97,14 @@ const frikitecExperience = professionalExperiences.find(
 const featuredExperiences = getFeaturedExperiences(3);
 const professionalResumes = getPublishedResumes();
 const primaryResume = getPrimaryResume();
+
+const professionalContactMethods = getPublishedContactMethods();
+
+const featuredContactMethods = getFeaturedContactMethods();
+
+const emailContactMethod = getContactMethodById("email");
+
+const professionalAvailability = getContactAvailability();
 ---
 
 <BaseLayout
@@ -1433,6 +1451,266 @@ const primaryResume = getPrimaryResume();
           <h3 class="text-card-title">Spanish version</h3>
 
           <Resume id="preview-home-resume-es" locale="es" container={false} spacing="none" />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Contact Cards -->
+
+    <Section id="contact-cards-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Contact Cards"
+        description="Reusable contact method cards with localized content, external actions and clipboard functionality."
+      />
+
+      <div class="space-y-12">
+        <!-- Default contact cards -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default contact cards</h3>
+
+          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {professionalContactMethods.map((method) => (
+              <ContactCard method={method} locale="en" variant="default" />
+            ))}
+          </div>
+        </div>
+
+        <!-- Compact contact cards -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact contact cards</h3>
+
+          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {featuredContactMethods.map((method) => (
+              <ContactCard method={method} locale="en" variant="compact" />
+            ))}
+          </div>
+        </div>
+
+        <!-- Spanish localization -->
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {professionalContactMethods.map((method) => (
+              <ContactCard method={method} locale="es" />
+            ))}
+          </div>
+        </div>
+
+        <!-- Custom variants -->
+
+        {emailContactMethod && (
+          <div class="space-y-4">
+            <h3 class="text-card-title">Custom variants</h3>
+
+            <div class="grid gap-6 md:grid-cols-2">
+              <ContactCard
+                method={emailContactMethod}
+                locale="en"
+                showDescription={false}
+                showAction={false}
+                showCopy={true}
+              />
+
+              <ContactCard method={emailContactMethod} locale="es" showCopy={false} />
+            </div>
+          </div>
+        )}
+      </div>
+    </Section>
+
+    <!-- Contact information -->
+
+    <Section id="contact-info-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Contact Info"
+        description="Responsive contact information groups with reusable cards and localized content."
+      />
+
+      <div class="space-y-12">
+        <!-- Default layout -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">Default layout</h3>
+
+          <ContactInfo id="preview-contact-info-default" locale="en" columns={2} />
+        </div>
+
+        <!-- Compact homepage layout -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">Compact homepage layout</h3>
+
+          <ContactInfo
+            id="preview-contact-info-compact"
+            locale="en"
+            variant="compact"
+            featuredOnly={true}
+            columns={3}
+            showHeading={false}
+          />
+        </div>
+
+        <!-- Spanish localization -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ContactInfo id="preview-contact-info-es" locale="es" columns={2} />
+        </div>
+
+        <!-- Professional information only -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">Professional information only</h3>
+
+          <ContactInfo
+            id="preview-contact-info-professional"
+            locale="en"
+            variant="compact"
+            columns={2}
+            showHeading={false}
+            showCommunication={false}
+            showInformation={true}
+          />
+        </div>
+
+        <!-- Empty state -->
+
+        <div class="space-y-6">
+          <h3 class="text-card-title">Empty state</h3>
+
+          <ContactInfo
+            id="preview-contact-info-empty"
+            locale="en"
+            methods={[]}
+            showHeading={false}
+          />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Contact availability -->
+    <Section id="contact-availability-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Contact Availability"
+        description="Professional availability, employment preferences and localized status indicators."
+      />
+
+      <div class="space-y-10">
+        <!-- Default and compact variants -->
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div class="space-y-4">
+            <h3 class="text-card-title">Default</h3>
+
+            <ContactAvailability locale="en" />
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-card-title">Compact</h3>
+
+            <ContactAvailability locale="en" variant="compact" />
+          </div>
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <ContactAvailability locale="es" />
+        </div>
+
+        <!-- Availability states -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Availability states</h3>
+
+          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <ContactAvailability
+              locale="en"
+              variant="compact"
+              availability={{
+                ...professionalAvailability,
+                status: "available",
+              }}
+              showWorkModes={false}
+              showEmploymentTypes={false}
+            />
+
+            <ContactAvailability
+              locale="en"
+              variant="compact"
+              availability={{
+                ...professionalAvailability,
+                status: "limited",
+              }}
+              showWorkModes={false}
+              showEmploymentTypes={false}
+            />
+
+            <ContactAvailability
+              locale="en"
+              variant="compact"
+              availability={{
+                ...professionalAvailability,
+                status: "unavailable",
+              }}
+              showWorkModes={false}
+              showEmploymentTypes={false}
+            />
+          </div>
+        </div>
+
+        <!-- Custom preferences -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Custom preferences</h3>
+
+          <ContactAvailability locale="es" showRelocation={true} showIcon={false} pulse={false} />
+        </div>
+      </div>
+    </Section>
+
+    <!-- Contact form -->
+    <Section id="contact-form-preview" container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Components"
+        title="Contact Form"
+        description="Accessible bilingual contact form with validation, character counting and submission states."
+      />
+
+      <div class="space-y-12">
+        <!-- English and Spanish variants -->
+        <div class="grid gap-8 xl:grid-cols-2">
+          <div class="min-w-0 space-y-4">
+            <h3 class="text-card-title">English version</h3>
+
+            <ContactForm id="preview-contact-form-en" locale="en" enabled={false} />
+          </div>
+
+          <div class="min-w-0 space-y-4">
+            <h3 class="text-card-title">Spanish version</h3>
+
+            <ContactForm id="preview-contact-form-es" locale="es" enabled={false} />
+          </div>
+        </div>
+
+        <!-- Minimal variant -->
+        <div class="max-w-2xl space-y-4">
+          <h3 class="text-card-title">Minimal variant</h3>
+
+          <ContactForm
+            id="preview-contact-form-minimal"
+            locale="en"
+            showHeading={false}
+            showCompany={false}
+            showPrivacy={false}
+            enabled={false}
+          />
         </div>
       </div>
     </Section>

@@ -1,0 +1,831 @@
+---
+import { Send, LoaderCircle, ShieldCheck, CircleCheck, CircleAlert } from "@lucide/astro";
+
+import Card from "@components/ui/Card.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+
+import { contactFormConfig, getContactContent, getContactSubjectOptions } from "@data/contact";
+import { siteConfig } from "@data/site";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+
+  endpoint?: string;
+  enabled?: boolean;
+
+  showHeading?: boolean;
+  showCompany?: boolean;
+  showPrivacy?: boolean;
+
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+
+  endpoint = "",
+  enabled = Boolean(endpoint),
+
+  showHeading = true,
+  showCompany = true,
+  showPrivacy = true,
+
+  id = "contact-form",
+  class: className,
+} = Astro.props;
+
+const t = getContactContent(locale).form;
+const limits = contactFormConfig.limits;
+const subjects = getContactSubjectOptions(locale);
+const canSubmit = enabled && Boolean(endpoint);
+
+const fieldIds = {
+  name: `${id}-name`,
+  email: `${id}-email`,
+  company: `${id}-company`,
+  subject: `${id}-subject`,
+  message: `${id}-message`,
+};
+
+const fieldClass =
+  "contact-field w-full min-w-0 rounded-button border border-border bg-background px-4 py-3 text-sm text-text-primary transition-default";
+
+const labelClass = "block text-sm font-medium text-text-secondary";
+
+const errorClass = "field-error text-xs leading-relaxed text-error";
+---
+
+<professional-contact-form
+  id={id}
+  data-locale={locale}
+  data-endpoint={endpoint}
+  data-enabled={String(canSubmit)}
+  data-form-status="idle"
+  class:list={["block min-w-0", className]}
+>
+  <Card variant="outline" padding="lg" class="contact-form-panel">
+    <div class="space-y-8">
+      <!-- Form heading -->
+      {showHeading && (
+        <SectionHeading
+          eyebrow={t.eyebrow}
+          title={t.title}
+          description={t.description}
+          align="left"
+        />
+      )}
+
+      <!-- Contact form -->
+      <form
+        method="post"
+        action={canSubmit ? endpoint : undefined}
+        data-contact-form
+        class="space-y-6"
+        novalidate
+      >
+        <fieldset class="min-w-0 space-y-6 border-0 p-0" data-form-fields>
+          <!-- Name and email -->
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="min-w-0 space-y-2">
+              <label for={fieldIds.name} class={labelClass}>
+                {t.fields.name.label}
+                <span class="text-primary-light">*</span>
+              </label>
+
+              <input
+                id={fieldIds.name}
+                name="name"
+                type="text"
+                autocomplete="name"
+                placeholder={t.fields.name.placeholder}
+                minlength={limits.nameMin}
+                maxlength={limits.nameMax}
+                aria-describedby={`${fieldIds.name}-error`}
+                class={fieldClass}
+                required
+              />
+
+              <p
+                id={`${fieldIds.name}-error`}
+                class={errorClass}
+                data-field-error="name"
+                hidden
+              ></p>
+            </div>
+
+            <div class="min-w-0 space-y-2">
+              <label for={fieldIds.email} class={labelClass}>
+                {t.fields.email.label}
+                <span class="text-primary-light">*</span>
+              </label>
+
+              <input
+                id={fieldIds.email}
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder={t.fields.email.placeholder}
+                maxlength={limits.emailMax}
+                aria-describedby={`${fieldIds.email}-error`}
+                class={fieldClass}
+                required
+              />
+
+              <p
+                id={`${fieldIds.email}-error`}
+                class={errorClass}
+                data-field-error="email"
+                hidden
+              ></p>
+            </div>
+          </div>
+
+          <!-- Company -->
+          {showCompany && (
+            <div class="space-y-2">
+              <label for={fieldIds.company} class={labelClass}>
+                {t.fields.company.label}
+              </label>
+
+              <input
+                id={fieldIds.company}
+                name="company"
+                type="text"
+                autocomplete="organization"
+                placeholder={t.fields.company.placeholder}
+                maxlength={limits.companyMax}
+                aria-describedby={`${fieldIds.company}-error`}
+                class={fieldClass}
+              />
+
+              <p
+                id={`${fieldIds.company}-error`}
+                class={errorClass}
+                data-field-error="company"
+                hidden
+              ></p>
+            </div>
+          )}
+
+          <!-- Subject -->
+          <div class="space-y-2">
+            <label for={fieldIds.subject} class={labelClass}>
+              {t.fields.subject.label}
+              <span class="text-primary-light">*</span>
+            </label>
+
+            <select
+              id={fieldIds.subject}
+              name="subject"
+              aria-describedby={`${fieldIds.subject}-error`}
+              class={fieldClass}
+              required
+            >
+              <option value="" selected disabled>
+                {t.fields.subject.placeholder}
+              </option>
+
+              {subjects.map((subject) => (
+                <option value={subject.value}>{subject.label}</option>
+              ))}
+            </select>
+
+            <p
+              id={`${fieldIds.subject}-error`}
+              class={errorClass}
+              data-field-error="subject"
+              hidden
+            ></p>
+          </div>
+
+          <!-- Message -->
+          <div class="space-y-2">
+            <label for={fieldIds.message} class={labelClass}>
+              {t.fields.message.label}
+              <span class="text-primary-light">*</span>
+            </label>
+
+            <textarea
+              id={fieldIds.message}
+              name="message"
+              rows={6}
+              minlength={limits.messageMin}
+              maxlength={limits.messageMax}
+              placeholder={t.fields.message.placeholder}
+              aria-describedby={`${fieldIds.message}-help ${fieldIds.message}-error`}
+              class={`${fieldClass} min-h-36 resize-y`}
+              required
+            ></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p id={`${fieldIds.message}-help`} class="text-xs text-text-muted">
+                {t.fields.message.help}
+              </p>
+
+              <span class="text-xs tabular-nums text-text-muted" data-character-counter>
+                0 / {limits.messageMax}
+              </span>
+            </div>
+
+            <p
+              id={`${fieldIds.message}-error`}
+              class={errorClass}
+              data-field-error="message"
+              hidden
+            ></p>
+          </div>
+
+          <!-- Honeypot -->
+          <div class="contact-honeypot" aria-hidden="true">
+            <label for={`${id}-website`}>Website</label>
+
+            <input
+              id={`${id}-website`}
+              name={contactFormConfig.honeypot}
+              type="text"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+
+          <input type="hidden" name="locale" value={locale} />
+
+          <p class="text-xs text-text-muted">{t.requiredFields}</p>
+        </fieldset>
+
+        <!-- Form feedback -->
+        <div class="form-feedback feedback-error" data-error-feedback role="alert" hidden>
+          <CircleAlert size={20} stroke-width={1.75} class="shrink-0" aria-hidden="true" />
+
+          <p class="text-sm leading-relaxed" data-error-message></p>
+        </div>
+
+        <!-- Service availability -->
+        {!canSubmit && (
+          <div class="space-y-2 rounded-card border border-border bg-card p-4">
+            <p class="text-sm leading-relaxed text-text-secondary">{t.messages.unavailable}</p>
+
+            <a
+              href={`mailto:${siteConfig.email}`}
+              class="text-sm font-medium break-all text-primary-light hover:underline"
+            >
+              {siteConfig.email}
+            </a>
+          </div>
+        )}
+
+        <!-- Submit button -->
+        <button
+          type="submit"
+          class="contact-submit flex min-h-12 w-full items-center justify-center gap-2 rounded-button bg-primary-dark px-5 py-3 text-sm font-medium text-white transition-default"
+          data-submit-button
+          disabled
+        >
+          <Send size={18} stroke-width={1.75} data-submit-icon aria-hidden="true" />
+
+          <span data-loading-icon aria-hidden="true" hidden>
+            <LoaderCircle size={18} stroke-width={1.75} class="animate-spin" />
+          </span>
+
+          <span data-submit-label>{t.actions.submit}</span>
+        </button>
+
+        <!-- Privacy notice -->
+        {showPrivacy && (
+          <div class="flex items-start gap-2 border-t border-border pt-5">
+            <ShieldCheck
+              size={16}
+              stroke-width={1.75}
+              class="mt-0.5 shrink-0 text-text-muted"
+              aria-hidden="true"
+            />
+
+            <p class="text-xs leading-relaxed text-text-muted">{t.privacy}</p>
+          </div>
+        )}
+      </form>
+
+      <!-- Success state -->
+      <div class="success-panel py-10 text-center" data-success-panel tabindex="-1" hidden>
+        <div class="flex flex-col items-center gap-5">
+          <div class="flex size-16 items-center justify-center rounded-full border border-success/20 bg-success/10 text-success">
+            <CircleCheck size={32} stroke-width={1.75} aria-hidden="true" />
+          </div>
+
+          <p class="max-w-md text-sm leading-relaxed text-text-secondary" role="status">
+            {t.messages.success}
+          </p>
+
+          <button
+            type="button"
+            class="rounded-button border border-border px-5 py-3 text-sm font-medium text-text-primary transition-default hover:bg-card"
+            data-reset-form
+          >
+            {t.actions.reset}
+          </button>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="text-sm text-text-muted">{t.messages.unavailable}</p>
+
+        <a href={`mailto:${siteConfig.email}`} class="text-sm text-primary-light">
+          {siteConfig.email}
+        </a>
+      </noscript>
+    </div>
+  </Card>
+</professional-contact-form>
+
+<script>
+  import {
+    contactFormConfig,
+    getContactContent,
+    isValidContactSubject,
+    validateContactForm,
+  } from "@data/contact";
+
+  import type { Locale } from "@data/navigation";
+
+  import type {
+    ContactFormValues,
+    ContactFormField,
+    ContactFormErrors,
+    ContactFormStatus,
+  } from "@models/contact";
+
+  class ProfessionalContactForm extends HTMLElement {
+    private controller?: AbortController;
+    private requestController?: AbortController;
+
+    private form?: HTMLFormElement;
+
+    private locale: Locale = "en";
+
+    private status: ContactFormStatus = "idle";
+
+    private hasAttemptedSubmit = false;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+
+      this.locale = this.dataset.locale === "es" ? "es" : "en";
+
+      this.form = this.querySelector<HTMLFormElement>("[data-contact-form]") ?? undefined;
+
+      const signal = this.controller.signal;
+
+      this.form?.addEventListener("submit", this.handleSubmit, { signal });
+
+      this.form?.addEventListener("input", this.handleInput, { signal });
+
+      this.form?.addEventListener("change", this.handleInput, { signal });
+
+      this.addEventListener("click", this.handleClick, { signal });
+
+      this.updateCharacterCounter();
+      this.setStatus("idle");
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+      this.requestController?.abort();
+    }
+
+    // Read and normalize form values
+    private getValues(): ContactFormValues {
+      const data = new FormData(this.form);
+
+      const subject = String(data.get("subject") ?? "");
+
+      return {
+        name: String(data.get("name") ?? "").trim(),
+
+        email: String(data.get("email") ?? "").trim(),
+
+        company: String(data.get("company") ?? "").trim(),
+
+        subject: isValidContactSubject(subject) ? subject : "",
+
+        message: String(data.get("message") ?? "").trim(),
+      };
+    }
+
+    // Update the message character counter
+    private updateCharacterCounter() {
+      const message = this.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+
+      const counter = this.querySelector<HTMLElement>("[data-character-counter]");
+
+      if (!message || !counter) {
+        return;
+      }
+
+      const length = message.value.length;
+      const max = contactFormConfig.limits.messageMax;
+
+      counter.textContent = `${length} / ${max}`;
+
+      counter.classList.toggle("text-error", length > max);
+    }
+
+    // Revalidate fields after the first submit attempt
+    private handleInput = (event: Event) => {
+      this.updateCharacterCounter();
+
+      if (!this.hasAttemptedSubmit) {
+        return;
+      }
+
+      const target = event.target;
+
+      if (
+        !(target instanceof HTMLInputElement) &&
+        !(target instanceof HTMLSelectElement) &&
+        !(target instanceof HTMLTextAreaElement)
+      ) {
+        return;
+      }
+
+      const values = this.getValues();
+
+      if (!Object.hasOwn(values, target.name)) {
+        return;
+      }
+
+      const field = target.name as ContactFormField;
+
+      const errors = validateContactForm(values, this.locale);
+
+      this.setFieldError(field, errors[field]);
+    };
+
+    // Display an individual field error
+    private setFieldError(field: ContactFormField, message?: string) {
+      const input = this.form?.elements.namedItem(field);
+
+      const errorElement = this.querySelector<HTMLElement>(`[data-field-error="${field}"]`);
+
+      if (input instanceof HTMLElement) {
+        input.setAttribute("aria-invalid", String(Boolean(message)));
+      }
+
+      if (errorElement) {
+        errorElement.textContent = message ?? "";
+        errorElement.hidden = !message;
+      }
+    }
+
+    // Render all validation errors
+    private renderErrors(errors: ContactFormErrors) {
+      const fields: ContactFormField[] = ["name", "email", "company", "subject", "message"];
+
+      fields.forEach((field) => {
+        this.setFieldError(field, errors[field]);
+      });
+    }
+
+    // Focus the first invalid field
+    private focusFirstError() {
+      this.form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+
+    // Control the form submission state
+    private setStatus(status: ContactFormStatus) {
+      this.status = status;
+      this.dataset.formStatus = status;
+
+      const t = getContactContent(this.locale).form;
+
+      const isSubmitting = status === "submitting";
+
+      const button = this.querySelector<HTMLButtonElement>("[data-submit-button]");
+
+      const fieldset = this.querySelector<HTMLFieldSetElement>("[data-form-fields]");
+
+      const label = this.querySelector<HTMLElement>("[data-submit-label]");
+
+      const submitIcon = this.querySelector<Element>("[data-submit-icon]");
+
+      const loadingIcon = this.querySelector<Element>("[data-loading-icon]");
+
+      if (button) {
+        button.disabled = this.dataset.enabled !== "true" || isSubmitting || status === "success";
+      }
+
+      if (fieldset) {
+        fieldset.disabled = isSubmitting;
+      }
+
+      if (label) {
+        label.textContent = isSubmitting ? t.actions.submitting : t.actions.submit;
+      }
+
+      submitIcon?.toggleAttribute("hidden", isSubmitting);
+
+      loadingIcon?.toggleAttribute("hidden", !isSubmitting);
+
+      this.form?.setAttribute("aria-busy", String(isSubmitting));
+    }
+
+    // Display general submission errors
+    private showError(message: string) {
+      const feedback = this.querySelector<HTMLElement>("[data-error-feedback]");
+
+      const messageElement = this.querySelector<HTMLElement>("[data-error-message]");
+
+      if (messageElement) {
+        messageElement.textContent = message;
+      }
+
+      if (feedback) {
+        feedback.hidden = false;
+      }
+
+      this.setStatus("error");
+    }
+
+    private clearFeedback() {
+      const feedback = this.querySelector<HTMLElement>("[data-error-feedback]");
+
+      const messageElement = this.querySelector<HTMLElement>("[data-error-message]");
+
+      if (feedback) {
+        feedback.hidden = true;
+      }
+
+      if (messageElement) {
+        messageElement.textContent = "";
+      }
+    }
+
+    // Handle contact form submission
+    private handleSubmit = async (event: Event) => {
+      event.preventDefault();
+
+      if (!this.form || this.status === "submitting") {
+        return;
+      }
+
+      const t = getContactContent(this.locale).form;
+
+      this.clearFeedback();
+      this.hasAttemptedSubmit = true;
+
+      this.setStatus("validating");
+
+      const values = this.getValues();
+
+      const errors = validateContactForm(values, this.locale);
+
+      this.renderErrors(errors);
+
+      if (Object.keys(errors).length > 0) {
+        this.setStatus("error");
+        this.focusFirstError();
+        return;
+      }
+
+      const endpoint = this.dataset.endpoint;
+
+      if (this.dataset.enabled !== "true" || !endpoint) {
+        this.showError(t.messages.unavailable);
+        return;
+      }
+
+      // Read the honeypot before disabling fields
+      const data = new FormData(this.form);
+
+      const honeypot = String(data.get(contactFormConfig.honeypot) ?? "");
+
+      if (honeypot.trim()) {
+        this.showError(t.messages.error);
+        return;
+      }
+
+      this.setStatus("submitting");
+
+      this.requestController?.abort();
+      this.requestController = new AbortController();
+
+      const controller = this.requestController;
+
+      const timeout = window.setTimeout(() => controller.abort(), contactFormConfig.timeout);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+
+          body: JSON.stringify({
+            ...values,
+            locale: this.locale,
+            [contactFormConfig.honeypot]: honeypot,
+          }),
+
+          signal: controller.signal,
+        });
+
+        const result: unknown = await response.json();
+
+        if (!this.isConnected) {
+          return;
+        }
+
+        const succeeded =
+          typeof result === "object" &&
+          result !== null &&
+          "success" in result &&
+          result.success === true;
+
+        if (!response.ok || !succeeded) {
+          this.showError(t.messages.error);
+          return;
+        }
+
+        this.showSuccess();
+      } catch {
+        if (this.isConnected) {
+          this.showError(t.messages.networkError);
+        }
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    };
+
+    // Show the success panel
+    private showSuccess() {
+      const panel = this.querySelector<HTMLElement>("[data-success-panel]");
+
+      this.form?.reset();
+
+      this.setStatus("success");
+
+      if (this.form) {
+        this.form.hidden = true;
+      }
+
+      if (panel) {
+        panel.hidden = false;
+        panel.focus();
+      }
+
+      this.updateCharacterCounter();
+    }
+
+    // Reset the form after submission
+    private handleClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const resetButton = event.target.closest("[data-reset-form]");
+
+      if (!resetButton || !this.contains(resetButton)) {
+        return;
+      }
+
+      this.resetForm();
+    };
+
+    private resetForm() {
+      this.form?.reset();
+
+      this.hasAttemptedSubmit = false;
+
+      this.renderErrors({});
+      this.clearFeedback();
+      this.updateCharacterCounter();
+
+      const panel = this.querySelector<HTMLElement>("[data-success-panel]");
+
+      if (panel) {
+        panel.hidden = true;
+      }
+
+      if (this.form) {
+        this.form.hidden = false;
+      }
+
+      this.setStatus("idle");
+
+      this.form?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    }
+  }
+
+  if (!customElements.get("professional-contact-form")) {
+    customElements.define("professional-contact-form", ProfessionalContactForm);
+  }
+</script>
+
+<style>
+  professional-contact-form [hidden] {
+    display: none !important;
+  }
+
+  .contact-field {
+    color-scheme: dark;
+    outline: none;
+  }
+
+  .contact-field::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.8;
+  }
+
+  .contact-field:focus {
+    border-color: var(--color-primary);
+
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
+
+  .contact-field[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  .contact-field[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 15%, transparent);
+  }
+
+  select.contact-field {
+    cursor: pointer;
+  }
+
+  select.contact-field option {
+    background: var(--color-card);
+    color: var(--color-text-primary);
+  }
+
+  .contact-honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .contact-submit:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .contact-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .contact-submit:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  fieldset:disabled {
+    opacity: 0.7;
+  }
+
+  .form-feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid;
+    border-radius: var(--radius-card);
+  }
+
+  .feedback-error {
+    color: var(--color-error);
+
+    border-color: color-mix(in srgb, var(--color-error) 25%, transparent);
+
+    background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+  }
+
+  .success-panel:focus {
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    .contact-submit:not(:disabled):hover {
+      background: var(--color-primary);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-field,
+    .contact-submit {
+      transition: none;
+    }
+
+    [data-loading-icon] svg {
+      animation: none;
+    }
+  }
+</style>

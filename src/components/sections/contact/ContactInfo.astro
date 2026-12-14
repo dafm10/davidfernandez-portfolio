@@ -1,0 +1,209 @@
+---
+import { MessageCircle } from "@lucide/astro";
+
+import SectionHeading from "@components/common/SectionHeading.astro";
+import Card from "@components/ui/Card.astro";
+import ContactCard from "./ContactCard.astro";
+
+import {
+  getContactContent,
+  getPublishedContactMethods,
+  getFeaturedContactMethods,
+} from "@data/contact";
+
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ContactMethod } from "@models/contact";
+
+interface Props {
+  locale?: Locale;
+
+  methods?: ContactMethod[];
+
+  variant?: "default" | "compact";
+
+  columns?: 1 | 2 | 3;
+
+  featuredOnly?: boolean;
+
+  showHeading?: boolean;
+  showGroupHeadings?: boolean;
+  showCommunication?: boolean;
+  showInformation?: boolean;
+
+  showDescription?: boolean;
+  showAction?: boolean;
+  showCopy?: boolean;
+  showEmptyState?: boolean;
+
+  id?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+
+  methods,
+
+  variant = "default",
+
+  columns = 1,
+
+  featuredOnly = false,
+
+  showHeading = true,
+  showGroupHeadings = variant === "default",
+  showCommunication = true,
+  showInformation = variant === "default",
+
+  showDescription = variant === "default",
+  showAction = true,
+  showCopy = true,
+  showEmptyState = true,
+
+  id = "contact-info",
+  class: className,
+} = Astro.props;
+
+// Localized content
+
+const t = getContactContent(locale);
+
+// Published contact methods
+
+const sourceMethods =
+  methods ?? (featuredOnly ? getFeaturedContactMethods() : getPublishedContactMethods());
+
+const contactMethods = sourceMethods
+  .filter((method) => method.published && (!featuredOnly || method.featured))
+  .sort((a, b) => a.order - b.order);
+
+// Communication channels
+
+const communicationMethods = contactMethods.filter(
+  (method) => method.type === "email" || method.type === "external",
+);
+
+// Professional information
+
+const informationMethods = contactMethods.filter((method) => method.type === "information");
+
+// Visible groups
+
+const hasCommunication = showCommunication && communicationMethods.length > 0;
+
+const hasInformation = showInformation && informationMethods.length > 0;
+
+const hasContent = hasCommunication || hasInformation;
+
+// Responsive grid configuration
+
+const columnClasses = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
+};
+
+const informationColumnClasses = columns === 1 ? columnClasses[1] : columnClasses[2];
+---
+
+<div
+  id={id}
+  class:list={["contact-info min-w-0 space-y-8", className]}
+  data-contact-info
+  data-variant={variant}
+>
+  <!-- Section heading -->
+
+  {showHeading && (
+    <SectionHeading
+      eyebrow={t.information.eyebrow}
+      title={t.information.title}
+      description={t.information.description}
+      align="left"
+    />
+  )}
+
+  <!-- Communication channels -->
+
+  {hasCommunication && (
+    <div class="space-y-4" data-contact-group="communication">
+      {showGroupHeadings && (
+        <h3 id={`${id}-communication-heading`} class="text-sm font-medium text-text-secondary">
+          {t.information.groups.communication}
+        </h3>
+      )}
+
+      <ul
+        aria-labelledby={showGroupHeadings ? `${id}-communication-heading` : undefined}
+        aria-label={!showGroupHeadings ? t.information.groups.communication : undefined}
+        class:list={["m-0 grid min-w-0 list-none items-stretch gap-4 p-0", columnClasses[columns]]}
+      >
+        {communicationMethods.map((method) => (
+          <li class="h-full min-w-0">
+            <ContactCard
+              method={method}
+              locale={locale}
+              variant={variant}
+              showDescription={showDescription}
+              showAction={showAction}
+              showCopy={showCopy}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <!-- Group divider -->
+
+  {hasCommunication && hasInformation && <div class="border-t border-border" aria-hidden="true" />}
+
+  <!-- Professional information -->
+
+  {hasInformation && (
+    <div class="space-y-4" data-contact-group="information">
+      {showGroupHeadings && (
+        <h3 id={`${id}-information-heading`} class="text-sm font-medium text-text-secondary">
+          {t.information.groups.professional}
+        </h3>
+      )}
+
+      <ul
+        aria-labelledby={showGroupHeadings ? `${id}-information-heading` : undefined}
+        aria-label={!showGroupHeadings ? t.information.groups.professional : undefined}
+        class:list={[
+          "m-0 grid min-w-0 list-none items-stretch gap-4 p-0",
+          informationColumnClasses,
+        ]}
+      >
+        {informationMethods.map((method) => (
+          <li class="h-full min-w-0">
+            <ContactCard
+              method={method}
+              locale={locale}
+              variant={variant}
+              showDescription={showDescription}
+              showAction={false}
+              showCopy={false}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <!-- Empty state -->
+
+  {!hasContent && showEmptyState && (
+    <Card variant="outline" padding="lg">
+      <div class="flex flex-col items-center gap-4 py-8 text-center">
+        <div class="flex size-12 items-center justify-center rounded-card border border-border bg-card text-text-muted">
+          <MessageCircle size={24} stroke-width={1.75} aria-hidden="true" />
+        </div>
+
+        <p class="max-w-sm text-sm leading-relaxed text-text-secondary">{t.information.empty}</p>
+      </div>
+    </Card>
+  )}
+</div>

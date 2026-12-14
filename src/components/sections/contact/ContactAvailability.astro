@@ -1,0 +1,295 @@
+---
+import { BriefcaseBusiness, Clock, Laptop, MapPin } from "@lucide/astro";
+
+import Card from "@components/ui/Card.astro";
+import Badge from "@components/ui/Badge.astro";
+import StatusBadge from "@components/ui/StatusBadge.astro";
+
+import { getContactContent, getContactAvailability } from "@data/contact";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ContactAvailability, ContactAvailabilityStatus } from "@models/contact";
+
+interface Props {
+  locale?: Locale;
+
+  availability?: ContactAvailability;
+
+  variant?: "default" | "compact";
+
+  showHeading?: boolean;
+  showIcon?: boolean;
+  showDescription?: boolean;
+  showStatus?: boolean;
+
+  showWorkModes?: boolean;
+  showEmploymentTypes?: boolean;
+  showTimezone?: boolean;
+  showRelocation?: boolean;
+
+  pulse?: boolean;
+
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPath(Astro.url.pathname),
+
+  availability = getContactAvailability(),
+
+  variant = "default",
+
+  showHeading = true,
+  showIcon = true,
+  showDescription = variant === "default",
+  showStatus = true,
+
+  showWorkModes = true,
+  showEmploymentTypes = true,
+  showTimezone = variant === "default",
+  showRelocation = false,
+
+  pulse = true,
+
+  class: className,
+} = Astro.props;
+
+// Localized content
+const t = getContactContent(locale).availability;
+
+// Status configuration
+const statusConfig = {
+  available: {
+    status: "available",
+    variant: "success",
+  },
+
+  limited: {
+    status: "unavailable",
+    variant: "warning",
+  },
+
+  unavailable: {
+    status: "unavailable",
+    variant: "default",
+  },
+} as const satisfies Record<
+  ContactAvailabilityStatus,
+  {
+    status: "available" | "unavailable";
+    variant: "success" | "warning" | "default";
+  }
+>;
+
+const currentStatus = statusConfig[availability.status];
+
+const statusLabel = t.statuses[availability.status];
+
+const isAvailable = availability.status === "available";
+
+// Visible preferences
+const hasWorkModes = showWorkModes && availability.preferredWorkModes.length > 0;
+
+const hasEmploymentTypes = showEmploymentTypes && availability.employmentTypes.length > 0;
+
+const hasPreferences = hasWorkModes || hasEmploymentTypes || showTimezone || showRelocation;
+---
+
+<div
+  class:list={["contact-availability min-w-0", className]}
+  data-availability-status={availability.status}
+  data-variant={variant}
+>
+  <Card variant="outline" padding={variant === "default" ? "lg" : "md"} class="availability-panel">
+    <div class:list={["flex min-w-0 flex-col", variant === "default" ? "gap-6" : "gap-4"]}>
+      <!-- Component header -->
+      {showHeading && (
+        <div class="flex min-w-0 items-center gap-3">
+          {showIcon && (
+            <div
+              class:list={[
+                "availability-icon",
+                "flex shrink-0 items-center justify-center",
+                "rounded-card border",
+                variant === "default" ? "size-12" : "size-10",
+              ]}
+            >
+              <BriefcaseBusiness
+                size={variant === "default" ? 24 : 20}
+                stroke-width={1.75}
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          <h3 class="text-card-title min-w-0">{t.title}</h3>
+        </div>
+      )}
+
+      <!-- Availability description -->
+      {showDescription && (
+        <p class="text-sm leading-relaxed text-text-secondary">{t.description}</p>
+      )}
+
+      <!-- Professional status -->
+      {showStatus && (
+        <div class="flex flex-wrap items-center gap-2">
+          {availability.status === "limited" ? (
+            <Badge variant={currentStatus.variant} size="md" rounded="full">
+              <span class="size-2 shrink-0 rounded-full bg-warning" aria-hidden="true" />
+
+              {statusLabel}
+            </Badge>
+          ) : (
+            <StatusBadge
+              status={currentStatus.status}
+              label={statusLabel}
+              pulse={pulse && isAvailable}
+            />
+          )}
+        </div>
+      )}
+
+      <!-- Professional preferences -->
+      {hasPreferences && (
+        <dl
+          class:list={[
+            "m-0 min-w-0 space-y-5",
+            {
+              "border-t border-border pt-5": showHeading || showDescription || showStatus,
+            },
+          ]}
+        >
+          {/* Preferred work modes */}
+          {hasWorkModes && (
+            <div class="flex min-w-0 items-start gap-3">
+              <div class="preference-icon">
+                <Laptop size={19} stroke-width={1.75} aria-hidden="true" />
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-2">
+                <dt class="preference-label">{t.labels.workMode}</dt>
+
+                <dd class="m-0 flex flex-wrap gap-2">
+                  {availability.preferredWorkModes.map((mode) => (
+                    <Badge variant="primary" size="md">
+                      {t.workModes[mode]}
+                    </Badge>
+                  ))}
+                </dd>
+              </div>
+            </div>
+          )}
+
+          {/* Employment types */}
+          {hasEmploymentTypes && (
+            <div class="flex min-w-0 items-start gap-3">
+              <div class="preference-icon">
+                <BriefcaseBusiness size={19} stroke-width={1.75} aria-hidden="true" />
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-2">
+                <dt class="preference-label">{t.labels.employmentType}</dt>
+
+                <dd class="m-0 flex flex-wrap gap-2">
+                  {availability.employmentTypes.map((type) => (
+                    <Badge variant="outline" size="md">
+                      {t.employmentTypes[type]}
+                    </Badge>
+                  ))}
+                </dd>
+              </div>
+            </div>
+          )}
+
+          {/* Timezone information */}
+          {showTimezone && (
+            <div class="flex min-w-0 items-start gap-3">
+              <div class="preference-icon">
+                <Clock size={19} stroke-width={1.75} aria-hidden="true" />
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-1">
+                <dt class="preference-label">{t.labels.timezone}</dt>
+
+                <dd class="m-0 text-sm font-medium text-text-primary">{availability.timezone}</dd>
+
+                <dd class="m-0 text-xs text-text-muted">{availability.utcOffset}</dd>
+              </div>
+            </div>
+          )}
+
+          {/* Relocation preference */}
+          {showRelocation && (
+            <div class="flex min-w-0 items-start gap-3">
+              <div class="preference-icon">
+                <MapPin size={19} stroke-width={1.75} aria-hidden="true" />
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-1">
+                <dt class="preference-label">{t.labels.relocation}</dt>
+
+                <dd class="m-0 text-sm leading-relaxed text-text-secondary">
+                  {availability.openToRelocation
+                    ? t.relocation.available
+                    : t.relocation.unavailable}
+                </dd>
+              </div>
+            </div>
+          )}
+        </dl>
+      )}
+    </div>
+  </Card>
+</div>
+
+<style>
+  .availability-icon {
+    color: var(--color-primary-light);
+
+    background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+
+    border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+
+  .preference-icon {
+    display: flex;
+    flex-shrink: 0;
+
+    width: 2.25rem;
+    height: 2.25rem;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-button);
+
+    background: var(--color-card);
+    color: var(--color-primary-light);
+  }
+
+  .preference-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+
+    color: var(--color-text-muted);
+  }
+
+  .contact-availability :global(.availability-panel) {
+    transition: border-color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .contact-availability:hover :global(.availability-panel) {
+      border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-availability :global(.availability-panel) {
+      transition: none;
+    }
+  }
+</style>
