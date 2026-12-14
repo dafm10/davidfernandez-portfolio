@@ -1,0 +1,134 @@
+---
+import { Icon } from "astro-icon/components";
+import Card from "@components/ui/Card.astro";
+import TechCard from "./TechCard.astro";
+import { getTechStackContent } from "@data/techStack";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { TechnologyGroup } from "@models/technology";
+
+interface Props {
+  id?: string;
+  group: TechnologyGroup;
+  locale?: Locale;
+  cardSize?: "sm" | "md" | "lg";
+  columns?: 2 | 3 | 4;
+  showDescription?: boolean;
+  showCount?: boolean;
+  showExperience?: boolean;
+  class?: string;
+}
+
+const {
+  group,
+  id = `tech-category-${group.id}`,
+  locale = getLocaleFromPath(Astro.url.pathname),
+  cardSize = "sm",
+  columns = 4,
+  showDescription = true,
+  showCount = true,
+  showExperience = false,
+  class: className,
+} = Astro.props;
+
+// Localized content.
+const content = group.content[locale];
+const t = getTechStackContent(locale);
+
+// Technology count.
+const technologyCount = group.technologies.length;
+
+// Accessible heading identifier.
+const headingId = `${id}-title`;
+
+// Responsive grid configuration.
+const columnClasses = {
+  2: "grid-cols-2",
+  3: "grid-cols-2 sm:grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4",
+};
+---
+
+<article
+  aria-labelledby={headingId}
+  data-tech-category={group.id}
+  class:list={["min-w-0", "h-full", className]}
+>
+  <Card variant="outline" padding="lg" class="tech-category-card h-full">
+    <div class="flex h-full flex-col gap-5">
+      <!-- Category header -->
+      <header class="flex items-start gap-4">
+        <!-- Category icon -->
+        <div
+          class:list={[
+            "category-icon",
+            "flex size-12 shrink-0",
+            "items-center justify-center",
+            "rounded-button",
+            "border border-primary/20",
+            "bg-primary/10",
+            "text-primary-light",
+          ]}
+        >
+          <Icon name={group.icon} class="size-6" aria-hidden="true" />
+        </div>
+
+        <!-- Category title and count -->
+        <div class="min-w-0 flex-1 space-y-1">
+          <h3 id={headingId} class="text-card-title">
+            {content.title}
+          </h3>
+
+          {showCount && (
+            <p class="text-xs text-text-muted">
+              {technologyCount} {t.labels.technologies.toLowerCase()}
+            </p>
+          )}
+        </div>
+      </header>
+
+      <!-- Category description -->
+      {showDescription && (
+        <p class:list={["text-sm leading-relaxed", "text-text-secondary"]}>{content.description}</p>
+      )}
+
+      <!-- Technology grid -->
+      <ul class:list={["m-0 grid min-w-0 list-none", "gap-3 p-0", columnClasses[columns]]}>
+        {group.technologies.map((technology) => (
+          <li class="min-w-0">
+            <TechCard
+              technology={technology}
+              locale={locale}
+              size={cardSize}
+              showExperience={showExperience}
+              class="h-full"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Card>
+</article>
+
+<style>
+  .category-icon {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    article:hover .category-icon {
+      border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+
+      background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-icon {
+      transition: none;
+    }
+  }
+</style>

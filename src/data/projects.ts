@@ -957,7 +957,7 @@ export const projects: Project[] = [
 
     status: "development",
 
-    technologies: ["astro", "typescript", "tailwind", "react"],
+    technologies: ["astro", "typescript", "tailwindcss", "react"],
 
     content: {
       en: {

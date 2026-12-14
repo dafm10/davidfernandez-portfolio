@@ -10,18 +10,31 @@ import IconButton from "@components/ui/IconButton.astro";
 import SocialLink from "@components/ui/SocialLink.astro";
 import TechBadge from "@components/ui/TechBadge.astro";
 import StatusBadge from "@components/ui/StatusBadge.astro";
-
 import BrandLogo from "@/components/layout/BrandLogo.astro";
 import DesktopNav from "@/components/layout/DesktopNav.astro";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher.astro";
 import MobileNav from "@/components/layout/MobileNav.astro";
 import Header from "@components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
+import TechCard from "@components/sections/tech-stack/TechCard.astro";
+import TechCategory from "@components/sections/tech-stack/TechCategory.astro";
+import TechLearning from "@components/sections/tech-stack/TechLearning.astro";
 
-import { ArrowUpRight, Download, Code, Layers, Sparkles, LayoutGrid } from "@lucide/astro";
-import { Mail, Menu } from "@lucide/astro";
+import { getTechnologyGroups } from "@data/techStack";
+import {
+  ArrowUpRight,
+  Download,
+  Code,
+  Layers,
+  Sparkles,
+  LayoutGrid,
+  Mail,
+  Menu,
+} from "@lucide/astro";
 import { technologies as technologyCatalog, type TechnologyId } from "@data/technologies";
 import { siteConfig } from "@data/site";
+
+const techGroups = getTechnologyGroups();
 
 const colors = [
   { name: "Background", value: "#09090b" },
@@ -504,7 +517,7 @@ const technologies = [
 
             <TechBadge technology="react" size="sm" />
 
-            <TechBadge technology="tailwind" size="sm" />
+            <TechBadge technology="tailwindcss" size="sm" />
           </div>
         </div>
       </div>
@@ -742,6 +755,153 @@ const technologies = [
           <div class="rounded-card border border-border">
             <Footer locale="es" />
           </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Technology cards -->
+    <Section container={false} spacing="none" id="technology-cards">
+      <SectionHeading
+        eyebrow="Components"
+        title="Technology Cards"
+        description="Technology cards with brand colors, size variants and experience indicators."
+      />
+
+      <div class="space-y-10">
+        <!-- Default cards -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default cards</h3>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <TechCard technology="react" />
+            <TechCard technology="typescript" />
+            <TechCard technology="javascript" />
+            <TechCard technology="python" />
+            <TechCard technology="django" />
+            <TechCard technology="supabase" />
+          </div>
+        </div>
+
+        <!-- Size variants -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Size variants</h3>
+          <div class="grid max-w-2xl grid-cols-3 items-end gap-4">
+            <TechCard technology="react" size="sm" />
+            <TechCard technology="react" size="md" />
+            <TechCard technology="react" size="lg" />
+          </div>
+        </div>
+
+        <!-- Experience indicators -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Experience indicators</h3>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <TechCard technology="shopify" showExperience={true} />
+            <TechCard technology="astro" showExperience={true} />
+            <TechCard technology="python" showExperience={true} />
+            <TechCard technology="codex" showExperience={true} />
+          </div>
+        </div>
+
+        <!-- Complete technology catalog -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Complete technology catalog</h3>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {(Object.keys(technologyCatalog) as TechnologyId[]).map((technology) => (
+              <TechCard technology={technology} showExperience={true} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Technology categories -->
+    <Section container={false} spacing="none" id="technology-categories">
+      <SectionHeading
+        eyebrow="Components"
+        title="Technology Categories"
+        description="Reusable technology groups with localized content, responsive grids and technology cards."
+      />
+
+      <div class="space-y-10">
+        <!-- Default categories -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default categories</h3>
+          <div class="grid gap-6 lg:grid-cols-2">
+            {techGroups.map((group) => (
+              <TechCategory group={group} locale="en" />
+            ))}
+          </div>
+        </div>
+
+        <!-- Spanish localization -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+          <div class="grid gap-6 lg:grid-cols-2">
+            {techGroups.slice(0, 2).map((group) => (
+              <TechCategory group={group} locale="es" />
+            ))}
+          </div>
+        </div>
+
+        <!-- Experience indicators -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Experience indicators</h3>
+          <div class="grid gap-6 lg:grid-cols-2">
+            {techGroups.slice(0, 2).map((group) => (
+              <TechCategory
+                group={group}
+                locale="en"
+                cardSize="md"
+                columns={3}
+                showExperience={true}
+              />
+            ))}
+          </div>
+        </div>
+
+        <!-- Compact categories -->
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact categories</h3>
+          <div class="grid gap-6 lg:grid-cols-2">
+            {techGroups.slice(2, 4).map((group) => (
+              <TechCategory group={group} showDescription={false} showCount={false} cardSize="sm" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Continuous learning -->
+    <Section container={false} spacing="none" id="technology-learning">
+      <SectionHeading
+        eyebrow="Components"
+        title="Continuous Learning"
+        description="Localized learning component with optional topics and icon."
+      />
+
+      <div class="space-y-8">
+        <div class="space-y-4">
+          <h3 class="text-card-title">Default</h3>
+
+          <TechLearning locale="en" />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish localization</h3>
+
+          <TechLearning locale="es" />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Without topics</h3>
+
+          <TechLearning showTopics={false} />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Compact</h3>
+
+          <TechLearning showIcon={false} showTopics={false} />
         </div>
       </div>
     </Section>
