@@ -295,3 +295,7 @@ git switch -c feature/nombre-funcionalidad
 
 > Crear nuevas ramas desde main actualizado.
 > Evitar desarrollar funcionalidades directamente sobre main.
+
+| Comando                    | Función                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `git diff --cached --stat` | Mostrar un resumen de los cambios preparados en el Staging Area antes de realizar un commit. |

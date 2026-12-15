@@ -35,6 +35,8 @@ import ContactCard from "@components/sections/contact/ContactCard.astro";
 import ContactAvailability from "@components/sections/contact/ContactAvailability.astro";
 import ContactForm from "@components/sections/contact/ContactForm.astro";
 import ContactTurnstile from "@components/sections/contact/ContactTurnstile.astro";
+import Contact from "@components/sections/contact/Contact.astro";
+import ContactPage from "@components/sections/contact/ContactPage.astro";
 
 import { getContactAvailability } from "@data/contact";
 import {
@@ -1743,6 +1745,28 @@ const professionalAvailability = getContactAvailability();
           <ContactTurnstile locale="en" enabled={false} />
         </div>
       </div>
+    </Section>
+
+    <Section container={false} spacing="none">
+      <SectionHeading
+        title="Contact Section"
+        description="Compact contact section designed for the homepage."
+      />
+
+      <div class="space-y-8">
+        <Contact locale="en" id="ds-contact-en" container={false} spacing="none" />
+
+        <Contact locale="es" id="ds-contact-es" container={false} spacing="none" />
+      </div>
+    </Section>
+
+    <Section container={false} spacing="none">
+      <SectionHeading
+        title="Contact Page"
+        description="Complete contact page with professional information and contact form."
+      />
+
+      <ContactPage locale="en" id="ds-contact-page" container={false} spacing="none" />
     </Section>
   </div>
 </BaseLayout>

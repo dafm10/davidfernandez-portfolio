@@ -1,0 +1,68 @@
+---
+import type { ComponentProps } from "astro/types";
+
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import ContactInfo from "./ContactInfo.astro";
+import ContactAvailability from "./ContactAvailability.astro";
+import ContactForm from "./ContactForm.astro";
+
+import { getContactContent } from "@data/contact";
+
+type SectionProps = ComponentProps<typeof Section>;
+type Locale = Parameters<typeof getContactContent>[0];
+
+interface Props {
+  locale?: Locale;
+  id?: string;
+  container?: boolean;
+  spacing?: SectionProps["spacing"];
+  class?: string;
+}
+
+const {
+  locale = "en",
+  id = "contact-page",
+  container = true,
+  spacing,
+  class: className,
+} = Astro.props;
+
+const t = getContactContent(locale).home;
+---
+
+<Section id={id} container={container} spacing={spacing} class={className}>
+  <div class="space-y-12">
+    <SectionHeading eyebrow={t.eyebrow} title={t.title} description={t.description} />
+
+    <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <aside class="space-y-8 lg:col-span-5">
+        <ContactInfo
+          locale={locale}
+          columns={1}
+          featuredOnly={false}
+          showHeading={true}
+          showGroupHeadings={true}
+          showDescription={true}
+          showAction={true}
+          showCopy={true}
+        />
+
+        <ContactAvailability
+          locale={locale}
+          showHeading={true}
+          showDescription={true}
+          showStatus={true}
+          showWorkModes={true}
+          showEmploymentTypes={true}
+          showTimezone={true}
+          showRelocation={true}
+        />
+      </aside>
+
+      <div class="min-w-0 lg:col-span-7">
+        <ContactForm locale={locale} />
+      </div>
+    </div>
+  </div>
+</Section>

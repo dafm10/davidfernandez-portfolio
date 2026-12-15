@@ -1,0 +1,67 @@
+---
+import type { ComponentProps } from "astro/types";
+
+import Section from "@components/common/Section.astro";
+import SectionHeading from "@components/common/SectionHeading.astro";
+import Button from "@components/ui/Button.astro";
+
+import ContactInfo from "./ContactInfo.astro";
+import ContactAvailability from "./ContactAvailability.astro";
+
+import { getContactContent, getContactPath } from "@data/contact";
+
+import { ArrowRight } from "@lucide/astro";
+
+type SectionProps = ComponentProps<typeof Section>;
+type Locale = Parameters<typeof getContactContent>[0];
+
+interface Props {
+  locale?: Locale;
+  id?: string;
+  container?: boolean;
+  spacing?: SectionProps["spacing"];
+  class?: string;
+}
+
+const { locale = "en", id = "contact", container = true, spacing, class: className } = Astro.props;
+
+const t = getContactContent(locale).home;
+
+const contactPath = getContactPath(locale);
+---
+
+<Section id={id} container={container} spacing={spacing} class={className}>
+  <div class="space-y-10">
+    <SectionHeading eyebrow={t.eyebrow} title={t.title} description={t.description} />
+
+    <ContactAvailability
+      locale={locale}
+      variant="compact"
+      showHeading={false}
+      showDescription={false}
+      showStatus={true}
+      showWorkModes={true}
+      showEmploymentTypes={false}
+      showTimezone={false}
+      showRelocation={false}
+    />
+
+    <ContactInfo
+      locale={locale}
+      variant="compact"
+      columns={3}
+      featuredOnly={true}
+      showHeading={false}
+      showGroupHeadings={false}
+      showDescription={false}
+    />
+
+    <div class="flex justify-center">
+      <Button href={contactPath} variant="primary" size="lg">
+        {t.viewAll}
+
+        <ArrowRight size={18} aria-hidden="true" />
+      </Button>
+    </div>
+  </div>
+</Section>
