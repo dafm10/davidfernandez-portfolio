@@ -1,0 +1,369 @@
+---
+import { Icon } from "astro-icon/components";
+import { ArrowUpRight, Check, Copy, Mail } from "@lucide/astro";
+import Card from "@components/ui/Card.astro";
+import Button from "@components/ui/Button.astro";
+
+import { getContactContent } from "@data/contact";
+import { getLocaleFromPath } from "@i18n/utils";
+import type { Locale } from "@data/navigation";
+import type { ContactMethod } from "@models/contact";
+
+interface Props {
+  method: ContactMethod;
+
+  locale?: Locale;
+
+  variant?: "default" | "compact";
+
+  showDescription?: boolean;
+  showAction?: boolean;
+  showCopy?: boolean;
+
+  class?: string;
+}
+
+const {
+  method,
+
+  locale = getLocaleFromPath(Astro.url.pathname),
+
+  variant = "default",
+
+  showDescription = variant === "default",
+  showAction = true,
+  showCopy = true,
+
+  class: className,
+} = Astro.props;
+
+// LOCALIZED CONTENT
+
+const t = getContactContent(locale);
+
+const content = method.content[locale];
+
+// CONTACT METHOD CONFIGURATION
+
+const isEmail = method.type === "email";
+
+const isExternal = method.type === "external";
+
+const hasAction = method.type !== "information" && Boolean(method.href);
+
+const canCopy = showCopy && isEmail;
+
+const accentColor = method.color ?? "#60A5FA";
+
+const copyError =
+  locale === "es" ? "No se pudo copiar el correo." : "Could not copy the email address.";
+---
+
+<contact-method-card
+  data-contact-method={method.id}
+  data-variant={variant}
+  data-copy-label={t.actions.copyEmail}
+  data-copied-label={t.actions.emailCopied}
+  data-copy-error={copyError}
+  class:list={["block h-full min-w-0", className]}
+  style={`--contact-accent: ${accentColor};`}
+>
+  <Card
+    variant="outline"
+    padding={variant === "default" ? "lg" : "md"}
+    class="contact-card-panel h-full"
+  >
+    <div class:list={["flex h-full min-w-0 flex-col", variant === "default" ? "gap-5" : "gap-3"]}>
+      <!-- Contact method header -->
+
+      <div class="flex min-w-0 items-center gap-3">
+        <!-- Contact icon -->
+
+        <div
+          class:list={[
+            "contact-method-icon",
+            "flex shrink-0 items-center justify-center",
+            "rounded-card border",
+            variant === "default" ? "size-12" : "size-10",
+          ]}
+        >
+          <Icon name={method.icon} size={variant === "default" ? 25 : 22} aria-hidden="true" />
+        </div>
+
+        <!-- Contact method information -->
+
+        <div class="min-w-0 flex-1 space-y-1">
+          <h3 class="text-xs font-medium text-text-muted">{content.label}</h3>
+
+          <p
+            class:list={[
+              "font-medium text-text-primary",
+              "wrap-break-word",
+              variant === "default" ? "text-base" : "text-sm",
+            ]}
+          >
+            {content.value}
+          </p>
+        </div>
+
+        <!-- Copy email -->
+
+        {canCopy && (
+          <button
+            type="button"
+            class="contact-copy-button flex size-9 shrink-0 items-center justify-center rounded-button border border-border text-text-muted"
+            data-contact-copy
+            data-copy-value={content.value}
+            data-copied="false"
+            aria-label={t.actions.copyEmail}
+            title={t.actions.copyEmail}
+          >
+            <Copy size={16} stroke-width={1.75} class="copy-icon" aria-hidden="true" />
+
+            <Check size={16} stroke-width={1.75} class="copied-icon" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <!-- Contact description -->
+
+      {showDescription && (
+        <p class="text-sm leading-relaxed text-text-secondary">{content.description}</p>
+      )}
+
+      <!-- Contact action -->
+
+      {showAction && hasAction && (
+        <div class="mt-auto pt-1">
+          <Button
+            href={method.href}
+            target={isExternal ? "_blank" : undefined}
+            variant="ghost"
+            size="sm"
+            class="contact-action justify-start px-0! whitespace-normal text-left"
+          >
+            {isEmail && <Mail size={16} stroke-width={1.75} class="shrink-0" aria-hidden="true" />}
+
+            {content.action ?? t.actions.viewProfile}
+
+            {isExternal && (
+              <ArrowUpRight size={15} stroke-width={1.75} class="shrink-0" aria-hidden="true" />
+            )}
+          </Button>
+        </div>
+      )}
+
+      <!-- Accessible copy feedback -->
+
+      <span class="sr-only" role="status" aria-live="polite" data-copy-feedback />
+    </div>
+  </Card>
+</contact-method-card>
+
+<script>
+  class ContactMethodCard extends HTMLElement {
+    private controller?: AbortController;
+    private resetTimeout?: number;
+
+    connectedCallback() {
+      this.controller?.abort();
+
+      this.controller = new AbortController();
+
+      this.addEventListener("click", this.handleCopy, {
+        signal: this.controller.signal,
+      });
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+
+      window.clearTimeout(this.resetTimeout);
+    }
+
+    private handleCopy = async (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+
+      const button = event.target.closest<HTMLButtonElement>("[data-contact-copy]");
+
+      if (!button || !this.contains(button)) {
+        return;
+      }
+
+      const value = button.dataset.copyValue;
+
+      if (!value || button.disabled) {
+        return;
+      }
+
+      const feedback = this.querySelector<HTMLElement>("[data-copy-feedback]");
+
+      const copyLabel = this.dataset.copyLabel ?? "Copy";
+
+      const copiedLabel = this.dataset.copiedLabel ?? "Copied";
+
+      const errorLabel = this.dataset.copyError ?? "Copy failed";
+
+      window.clearTimeout(this.resetTimeout);
+
+      button.disabled = true;
+
+      try {
+        if (!navigator.clipboard) {
+          throw new Error("Clipboard unavailable");
+        }
+
+        await navigator.clipboard.writeText(value);
+
+        if (!this.isConnected) {
+          return;
+        }
+
+        button.dataset.copied = "true";
+
+        button.setAttribute("aria-label", copiedLabel);
+
+        button.title = copiedLabel;
+
+        if (feedback) {
+          feedback.textContent = copiedLabel;
+        }
+      } catch {
+        if (!this.isConnected) {
+          return;
+        }
+
+        button.dataset.copied = "false";
+
+        button.title = errorLabel;
+
+        if (feedback) {
+          feedback.textContent = errorLabel;
+        }
+      } finally {
+        button.disabled = false;
+      }
+
+      if (!this.isConnected) {
+        return;
+      }
+
+      this.resetTimeout = window.setTimeout(() => {
+        button.dataset.copied = "false";
+
+        button.setAttribute("aria-label", copyLabel);
+
+        button.title = copyLabel;
+
+        if (feedback) {
+          feedback.textContent = "";
+        }
+      }, 2000);
+    };
+  }
+
+  if (!customElements.get("contact-method-card")) {
+    customElements.define("contact-method-card", ContactMethodCard);
+  }
+</script>
+
+<style>
+  /* Contact card */
+
+  contact-method-card :global(.contact-card-panel) {
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  /* Contact icon */
+
+  .contact-method-icon {
+    color: var(--contact-accent);
+
+    background: color-mix(in srgb, var(--contact-accent) 9%, var(--color-surface));
+
+    border-color: color-mix(in srgb, var(--contact-accent) 20%, transparent);
+
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  /* Contact action */
+
+  :global(.contact-action) {
+    color: var(--color-primary-light);
+  }
+
+  /* Copy button */
+
+  .contact-copy-button {
+    cursor: pointer;
+
+    background: var(--color-card);
+
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .contact-copy-button:disabled {
+    cursor: wait;
+  }
+
+  .contact-copy-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .copied-icon {
+    display: none;
+  }
+
+  .contact-copy-button[data-copied="true"] {
+    color: var(--color-success);
+
+    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
+
+    background: color-mix(in srgb, var(--color-success) 10%, var(--color-card));
+  }
+
+  .contact-copy-button[data-copied="true"] .copy-icon {
+    display: none;
+  }
+
+  .contact-copy-button[data-copied="true"] .copied-icon {
+    display: block;
+  }
+
+  /* Hover effects */
+
+  @media (hover: hover) {
+    contact-method-card:hover :global(.contact-card-panel) {
+      border-color: color-mix(in srgb, var(--contact-accent) 35%, var(--color-border));
+    }
+
+    contact-method-card:hover .contact-method-icon {
+      background: color-mix(in srgb, var(--contact-accent) 15%, var(--color-surface));
+    }
+
+    .contact-copy-button[data-copied="false"]:not(:disabled):hover {
+      color: var(--color-primary-light);
+      border-color: var(--color-primary);
+    }
+  }
+
+  /* Reduced motion */
+
+  @media (prefers-reduced-motion: reduce) {
+    contact-method-card :global(.contact-card-panel),
+    .contact-method-icon,
+    .contact-copy-button {
+      transition: none;
+    }
+  }
+</style>

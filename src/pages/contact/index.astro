@@ -1,0 +1,14 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ContactPage from "@components/sections/contact/ContactPage.astro";
+
+import { getContactContent } from "@data/contact";
+
+const locale = "en";
+
+const t = getContactContent(locale);
+---
+
+<BaseLayout lang={locale} title="Contact" description={t.home.description}>
+  <ContactPage locale={locale} />
+</BaseLayout>
