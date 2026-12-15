@@ -269,6 +269,57 @@ try {
         );
     }
 
+    // Apply a global email delivery limit
+    $globalRateLimiter = new RateLimiter([
+        'rate_limit' => [
+            'max_attempts' => 50,
+            'window_seconds' => 86400,
+            'storage_path' => $config['rate_limit']['storage_path'],
+        ],
+    ]);
+
+    $globalRateLimit = $globalRateLimiter->attempt(
+        'contact:global:mail'
+    );
+
+    if (!$globalRateLimit['allowed']) {
+        JsonResponse::tooManyRequests(
+            $globalRateLimit['retry_after'],
+            $locale
+        );
+
+        return;
+    }
+
+    // Prevent duplicate token submissions outside development
+    if (($config['app']['environment'] ?? '') !== 'development') {
+        $tokenRateLimiter = new RateLimiter([
+            'rate_limit' => [
+                'max_attempts' => 1,
+                'window_seconds' => 600,
+                'storage_path' => $config['rate_limit']['storage_path'],
+            ],
+        ]);
+
+        $tokenRateLimit = $tokenRateLimiter->attempt(
+            'contact:token:' . hash(
+                'sha256',
+                $data['turnstileToken']
+            )
+        );
+
+        if (!$tokenRateLimit['allowed']) {
+            JsonResponse::error(
+                $locale === 'es'
+                    ? 'Debes completar nuevamente la verificación de seguridad.'
+                    : 'Please complete the security verification again.',
+                403
+            );
+
+            return;
+        }
+    }
+
     // Send the validated contact message
     $mailService = new MailService($config);
 
