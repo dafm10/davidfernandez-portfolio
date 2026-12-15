@@ -3,8 +3,13 @@ import { Send, LoaderCircle, ShieldCheck, CircleCheck, CircleAlert } from "@luci
 
 import Card from "@components/ui/Card.astro";
 import SectionHeading from "@components/common/SectionHeading.astro";
-
-import { contactFormConfig, getContactContent, getContactSubjectOptions } from "@data/contact";
+import ContactTurnstile from "@components/sections/contact/ContactTurnstile.astro";
+import {
+  contactFormConfig,
+  getContactContent,
+  getContactSubjectOptions,
+  contactServiceConfig,
+} from "@data/contact";
 import { siteConfig } from "@data/site";
 import { getLocaleFromPath } from "@i18n/utils";
 import type { Locale } from "@data/navigation";
@@ -21,13 +26,15 @@ interface Props {
 
   id?: string;
   class?: string;
+
+  siteKey?: string;
 }
 
 const {
   locale = getLocaleFromPath(Astro.url.pathname),
 
-  endpoint = "",
-  enabled = Boolean(endpoint),
+  endpoint = contactServiceConfig.endpoint,
+  enabled = contactServiceConfig.enabled,
 
   showHeading = true,
   showCompany = true,
@@ -35,12 +42,13 @@ const {
 
   id = "contact-form",
   class: className,
+  siteKey = contactServiceConfig.turnstile.siteKey,
 } = Astro.props;
 
 const t = getContactContent(locale).form;
 const limits = contactFormConfig.limits;
 const subjects = getContactSubjectOptions(locale);
-const canSubmit = enabled && Boolean(endpoint);
+const canSubmit = enabled && Boolean(endpoint.trim()) && Boolean(siteKey.trim());
 
 const fieldIds = {
   name: `${id}-name`,
@@ -238,6 +246,16 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
             ></p>
           </div>
 
+          {canSubmit && (
+            <ContactTurnstile
+              locale={locale}
+              siteKey={siteKey}
+              enabled={true}
+              showHeading={true}
+              class="mt-2"
+            />
+          )}
+
           <!-- Honeypot -->
           <div class="contact-honeypot" aria-hidden="true">
             <label for={`${id}-website`}>Website</label>
@@ -355,7 +373,10 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
     ContactFormField,
     ContactFormErrors,
     ContactFormStatus,
+    ContactFormPayload,
   } from "@models/contact";
+
+  import type { ContactTurnstileElement } from "@models/turnstile";
 
   class ProfessionalContactForm extends HTMLElement {
     private controller?: AbortController;
@@ -368,6 +389,58 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
     private status: ContactFormStatus = "idle";
 
     private hasAttemptedSubmit = false;
+
+    // Resolve localized API errors
+    private getApiErrorMessage(statusCode: number): string {
+      const t = getContactContent(this.locale).form;
+
+      switch (statusCode) {
+        case 400:
+        case 405:
+        case 413:
+        case 415:
+          return t.apiErrors.badRequest;
+
+        case 403:
+          return t.apiErrors.forbidden;
+
+        case 422:
+          return t.apiErrors.validation;
+
+        case 429:
+          return t.apiErrors.rateLimit;
+
+        default:
+          return statusCode >= 500 ? t.apiErrors.serverError : t.messages.error;
+      }
+    }
+
+    // Extract supported field errors from the API
+    private getApiFieldErrors(response: unknown): ContactFormErrors {
+      if (typeof response !== "object" || response === null || !("errors" in response)) {
+        return {};
+      }
+
+      const source = response.errors;
+
+      if (typeof source !== "object" || source === null || Array.isArray(source)) {
+        return {};
+      }
+
+      const allowedFields = ["name", "email", "company", "subject", "message"] as const;
+
+      const errors: ContactFormErrors = {};
+
+      for (const field of allowedFields) {
+        const value = (source as Record<string, unknown>)[field];
+
+        if (typeof value === "string") {
+          errors[field] = value;
+        }
+      }
+
+      return errors;
+    }
 
     connectedCallback() {
       this.controller?.abort();
@@ -386,6 +459,16 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
       this.form?.addEventListener("change", this.handleInput, { signal });
 
       this.addEventListener("click", this.handleClick, { signal });
+
+      this.addEventListener("turnstile-change", () => this.syncSubmitButton(), {
+        signal: this.controller.signal,
+      });
+
+      this.form?.addEventListener("submit", (event) => void this.handleSubmit(event), {
+        signal: this.controller.signal,
+      });
+
+      this.syncSubmitButton();
 
       this.updateCharacterCounter();
       this.setStatus("idle");
@@ -495,15 +578,13 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
     }
 
     // Control the form submission state
-    private setStatus(status: ContactFormStatus) {
+    private setStatus(status: ContactFormStatus): void {
       this.status = status;
       this.dataset.formStatus = status;
 
       const t = getContactContent(this.locale).form;
 
       const isSubmitting = status === "submitting";
-
-      const button = this.querySelector<HTMLButtonElement>("[data-submit-button]");
 
       const fieldset = this.querySelector<HTMLFieldSetElement>("[data-form-fields]");
 
@@ -512,10 +593,6 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
       const submitIcon = this.querySelector<Element>("[data-submit-icon]");
 
       const loadingIcon = this.querySelector<Element>("[data-loading-icon]");
-
-      if (button) {
-        button.disabled = this.dataset.enabled !== "true" || isSubmitting || status === "success";
-      }
 
       if (fieldset) {
         fieldset.disabled = isSubmitting;
@@ -530,6 +607,8 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
       loadingIcon?.toggleAttribute("hidden", !isSubmitting);
 
       this.form?.setAttribute("aria-busy", String(isSubmitting));
+
+      this.syncSubmitButton();
     }
 
     // Display general submission errors
@@ -564,19 +643,19 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
     }
 
     // Handle contact form submission
-    private handleSubmit = async (event: Event) => {
+    // Validate and submit the contact form
+    private async handleSubmit(event: SubmitEvent): Promise<void> {
       event.preventDefault();
 
-      if (!this.form || this.status === "submitting") {
+      if (!this.form || this.status === "submitting" || this.status === "success") {
         return;
       }
 
       const t = getContactContent(this.locale).form;
 
-      this.clearFeedback();
       this.hasAttemptedSubmit = true;
 
-      this.setStatus("validating");
+      this.clearFeedback();
 
       const values = this.getValues();
 
@@ -586,35 +665,74 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
 
       if (Object.keys(errors).length > 0) {
         this.setStatus("error");
+
         this.focusFirstError();
+
         return;
       }
 
-      const endpoint = this.dataset.endpoint;
+      // Verify that the contact service is enabled
+      const endpoint = this.dataset.endpoint ?? "";
 
-      if (this.dataset.enabled !== "true" || !endpoint) {
+      const enabled = this.dataset.enabled === "true";
+
+      if (!enabled || !endpoint) {
+        this.setStatus("error");
+
         this.showError(t.messages.unavailable);
+
         return;
       }
 
-      // Read the honeypot before disabling fields
-      const data = new FormData(this.form);
+      // Read the security verification token
+      const turnstileToken = this.getTurnstileToken();
 
-      const honeypot = String(data.get(contactFormConfig.honeypot) ?? "");
+      if (!turnstileToken) {
+        this.setStatus("error");
 
-      if (honeypot.trim()) {
+        this.showError(t.security.required);
+
+        return;
+      }
+
+      // Read the honeypot before disabling the form
+      const formData = new FormData(this.form);
+
+      const honeypot = String(formData.get(contactFormConfig.honeypot) ?? "");
+
+      if (honeypot.trim() !== "") {
+        this.setStatus("error");
+
         this.showError(t.messages.error);
+
+        this.resetTurnstile();
+
         return;
       }
+
+      // Build the contact API payload
+      const payload: ContactFormPayload = {
+        ...values,
+        locale: this.locale,
+        website: honeypot,
+        turnstileToken,
+      };
 
       this.setStatus("submitting");
 
-      this.requestController?.abort();
-      this.requestController = new AbortController();
+      const requestController = new AbortController();
 
-      const controller = this.requestController;
+      this.requestController = requestController;
 
-      const timeout = window.setTimeout(() => controller.abort(), contactFormConfig.timeout);
+      let timedOut = false;
+
+      let succeeded = false;
+
+      const timeout = window.setTimeout(() => {
+        timedOut = true;
+
+        requestController.abort();
+      }, contactFormConfig.timeout);
 
       try {
         const response = await fetch(endpoint, {
@@ -625,41 +743,65 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
             Accept: "application/json",
           },
 
-          body: JSON.stringify({
-            ...values,
-            locale: this.locale,
-            [contactFormConfig.honeypot]: honeypot,
-          }),
+          body: JSON.stringify(payload),
 
-          signal: controller.signal,
+          signal: requestController.signal,
         });
 
-        const result: unknown = await response.json();
+        const result: unknown = await response.json().catch(() => null);
 
-        if (!this.isConnected) {
+        if (requestController.signal.aborted || !this.isConnected) {
           return;
         }
 
-        const succeeded =
+        const isSuccessful =
+          response.ok &&
           typeof result === "object" &&
           result !== null &&
           "success" in result &&
           result.success === true;
 
-        if (!response.ok || !succeeded) {
-          this.showError(t.messages.error);
+        if (isSuccessful) {
+          succeeded = true;
+
+          this.showSuccess();
+
           return;
         }
 
-        this.showSuccess();
-      } catch {
-        if (this.isConnected) {
-          this.showError(t.messages.networkError);
+        // Restore the form and display API errors
+        this.setStatus("error");
+
+        this.showError(this.getApiErrorMessage(response.status));
+
+        if (response.status === 422) {
+          const fieldErrors = this.getApiFieldErrors(result);
+
+          this.renderErrors(fieldErrors);
+
+          if (Object.keys(fieldErrors).length > 0) {
+            this.focusFirstError();
+          }
         }
+      } catch {
+        if (!this.isConnected) return;
+
+        this.setStatus("error");
+
+        this.showError(timedOut ? t.apiErrors.timeout : t.messages.networkError);
       } finally {
         window.clearTimeout(timeout);
+
+        this.requestController = undefined;
+
+        // Generate a fresh token after failed requests
+        if (!succeeded && this.isConnected) {
+          this.resetTurnstile();
+
+          this.syncSubmitButton();
+        }
       }
-    };
+    }
 
     // Show the success panel
     private showSuccess() {
@@ -718,6 +860,41 @@ const errorClass = "field-error text-xs leading-relaxed text-error";
       this.setStatus("idle");
 
       this.form?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+
+      this.resetTurnstile();
+
+      this.syncSubmitButton();
+    }
+
+    // Get the security verification component
+    private getTurnstile(): ContactTurnstileElement | null {
+      return this.querySelector<ContactTurnstileElement>("contact-turnstile");
+    }
+
+    // Get the current verification token
+    private getTurnstileToken(): string {
+      return this.getTurnstile()?.getToken?.() ?? "";
+    }
+
+    // Reset the security verification
+    private resetTurnstile(): void {
+      this.getTurnstile()?.reset?.();
+    }
+
+    // Synchronize submit button availability
+    private syncSubmitButton(): void {
+      const submitButton = this.querySelector<HTMLButtonElement>("[data-submit-button]");
+
+      if (!submitButton) return;
+
+      const isEnabled = this.dataset.enabled === "true";
+
+      const isBusy =
+        this.status === "validating" || this.status === "submitting" || this.status === "success";
+
+      const hasToken = Boolean(this.getTurnstileToken());
+
+      submitButton.disabled = !isEnabled || isBusy || !hasToken;
     }
   }
 

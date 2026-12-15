@@ -34,6 +34,7 @@ import ContactInfo from "@components/sections/contact/ContactInfo.astro";
 import ContactCard from "@components/sections/contact/ContactCard.astro";
 import ContactAvailability from "@components/sections/contact/ContactAvailability.astro";
 import ContactForm from "@components/sections/contact/ContactForm.astro";
+import ContactTurnstile from "@components/sections/contact/ContactTurnstile.astro";
 
 import { getContactAvailability } from "@data/contact";
 import {
@@ -1676,41 +1677,70 @@ const professionalAvailability = getContactAvailability();
     </Section>
 
     <!-- Contact form -->
-    <Section id="contact-form-preview" container={false} spacing="none">
+    <Section container={false} spacing="none">
       <SectionHeading
-        eyebrow="Components"
+        eyebrow="Contact"
         title="Contact Form"
-        description="Accessible bilingual contact form with validation, character counting and submission states."
+        description="Bilingual contact form with server-side validation and Turnstile protection."
       />
 
-      <div class="space-y-12">
-        <!-- English and Spanish variants -->
-        <div class="grid gap-8 xl:grid-cols-2">
-          <div class="min-w-0 space-y-4">
-            <h3 class="text-card-title">English version</h3>
-
-            <ContactForm id="preview-contact-form-en" locale="en" enabled={false} />
-          </div>
-
-          <div class="min-w-0 space-y-4">
-            <h3 class="text-card-title">Spanish version</h3>
-
-            <ContactForm id="preview-contact-form-es" locale="es" enabled={false} />
-          </div>
-        </div>
-
-        <!-- Minimal variant -->
-        <div class="max-w-2xl space-y-4">
-          <h3 class="text-card-title">Minimal variant</h3>
+      <div class="mt-8 grid gap-8 lg:grid-cols-2">
+        <div class="space-y-4">
+          <h3 class="text-card-title">English</h3>
 
           <ContactForm
-            id="preview-contact-form-minimal"
+            id="contact-form-preview-en"
             locale="en"
-            showHeading={false}
-            showCompany={false}
-            showPrivacy={false}
-            enabled={false}
+            enabled={true}
+            endpoint="/api/contact.php"
+            siteKey="1x00000000000000000000AA"
           />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish</h3>
+
+          <ContactForm
+            id="contact-form-preview-es"
+            locale="es"
+            enabled={true}
+            endpoint="/api/contact.php"
+            siteKey="1x00000000000000000000AA"
+          />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Disabled</h3>
+
+          <ContactForm id="contact-form-preview-disabled" locale="en" enabled={false} />
+        </div>
+      </div>
+    </Section>
+
+    <Section container={false} spacing="none">
+      <SectionHeading
+        eyebrow="Security"
+        title="Contact Turnstile"
+        description="Reusable security verification component powered by Cloudflare."
+      />
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <div class="space-y-4">
+          <h3 class="text-card-title">English</h3>
+
+          <ContactTurnstile locale="en" siteKey="1x00000000000000000000AA" />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Spanish</h3>
+
+          <ContactTurnstile locale="es" siteKey="1x00000000000000000000AA" />
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-card-title">Disabled</h3>
+
+          <ContactTurnstile locale="en" enabled={false} />
         </div>
       </div>
     </Section>

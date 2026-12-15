@@ -94,6 +94,8 @@ final class MailService
 
         $mailer = new PHPMailer(true);
 
+        $mailer->Hostname = 'davidfernandez.si';
+
         $mailer->isSMTP();
 
         $mailer->Host = $smtp['host'];
@@ -118,7 +120,7 @@ final class MailService
 
         $mailer->CharSet = PHPMailer::CHARSET_UTF8;
 
-        $mailer->Encoding = PHPMailer::ENCODING_BASE64;
+        $mailer->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
 
         $mailer->SMTPDebug = 0;
 

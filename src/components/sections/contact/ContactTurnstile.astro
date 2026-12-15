@@ -1,0 +1,344 @@
+---
+import { ShieldCheck } from "@lucide/astro";
+import { contactServiceConfig, getContactContent } from "@data/contact";
+
+import type { Locale } from "@data/navigation";
+
+interface Props {
+  locale?: Locale;
+  siteKey?: string;
+  enabled?: boolean;
+  showHeading?: boolean;
+  class?: string;
+}
+
+const {
+  locale = "en",
+  siteKey = contactServiceConfig.turnstile.siteKey,
+  enabled = true,
+  showHeading = true,
+  class: className = "",
+} = Astro.props;
+
+const t = getContactContent(locale).form.security;
+
+const isEnabled = enabled && Boolean(siteKey);
+---
+
+<contact-turnstile
+  class:list={["block", className]}
+  data-locale={locale}
+  data-site-key={siteKey}
+  data-enabled={String(isEnabled)}
+  data-status="idle"
+>
+  <div class="rounded-card border border-border bg-surface p-4">
+    {showHeading && (
+      <div class="mb-4 flex items-start gap-3">
+        <ShieldCheck size={20} stroke-width={1.75} class="mt-0.5 shrink-0 text-primary-light" />
+
+        <div>
+          <p class="text-sm font-medium text-text-primary">{t.title}</p>
+
+          <p class="mt-1 text-xs text-text-secondary">{t.description}</p>
+        </div>
+      </div>
+    )}
+
+    <div data-turnstile-container class="w-full min-w-0"></div>
+
+    <p data-turnstile-status role="status" aria-live="polite" class="mt-2 text-xs text-text-muted">
+      {isEnabled ? t.loading : t.unavailable}
+    </p>
+
+    <button
+      type="button"
+      data-turnstile-retry
+      class="mt-3 text-sm font-medium text-primary-light transition-default hover:text-text-primary"
+      hidden
+    >
+      {t.retry}
+    </button>
+  </div>
+</contact-turnstile>
+
+<script>
+  import { loadTurnstile } from "@services/turnstile";
+
+  import { getContactContent } from "@data/contact";
+
+  import type { Locale } from "@data/navigation";
+
+  import type { TurnstileStatus } from "@models/contact";
+
+  import type { TurnstileApi } from "@models/turnstile";
+
+  class ContactTurnstile extends HTMLElement {
+    private api: TurnstileApi | null = null;
+
+    private widgetId: string | null = null;
+
+    private token = "";
+
+    private controller: AbortController | null = null;
+
+    private initializing = false;
+
+    private generation = 0;
+
+    private get locale(): Locale {
+      return this.dataset.locale === "es" ? "es" : "en";
+    }
+
+    private get messages() {
+      return getContactContent(this.locale).form.security;
+    }
+
+    connectedCallback(): void {
+      if (this.controller) return;
+
+      this.controller = new AbortController();
+
+      this.querySelector("[data-turnstile-retry]")?.addEventListener(
+        "click",
+        () => void this.retry(),
+        {
+          signal: this.controller.signal,
+        },
+      );
+
+      if (this.dataset.enabled === "true") {
+        void this.initialize();
+      }
+    }
+
+    disconnectedCallback(): void {
+      this.generation++;
+
+      this.initializing = false;
+
+      this.controller?.abort();
+
+      this.controller = null;
+
+      this.destroyWidget();
+    }
+
+    // Initialize the Turnstile widget
+    private async initialize(): Promise<void> {
+      if (this.initializing || this.widgetId !== null) return;
+
+      const container = this.querySelector<HTMLElement>("[data-turnstile-container]");
+
+      const siteKey = this.dataset.siteKey;
+
+      if (!container || !siteKey) {
+        this.setStatus("error", this.messages.unavailable);
+
+        return;
+      }
+
+      this.initializing = true;
+
+      const generation = ++this.generation;
+
+      const isCurrent = (): boolean => this.isConnected && generation === this.generation;
+
+      this.setStatus("loading", this.messages.loading);
+
+      try {
+        const api = await loadTurnstile();
+
+        if (!isCurrent()) return;
+
+        this.api = api;
+
+        const widgetId = api.render(container, {
+          sitekey: siteKey,
+          action: "contact",
+          theme: "dark",
+          size: "flexible",
+          language: this.locale,
+          appearance: "always",
+          execution: "render",
+          retry: "never",
+          "refresh-expired": "manual",
+          "response-field": false,
+
+          callback: (token) => {
+            if (!isCurrent()) return;
+
+            this.token = token;
+
+            this.setStatus("verified", this.messages.verified);
+          },
+
+          "error-callback": (errorCode) => {
+            if (!isCurrent()) return;
+
+            console.error("[Turnstile] Error code:", errorCode);
+
+            this.token = "";
+
+            this.setStatus("error", this.messages.error);
+          },
+
+          "expired-callback": () => {
+            if (!isCurrent()) return;
+
+            this.token = "";
+
+            this.setStatus("expired", this.messages.expired);
+          },
+
+          "timeout-callback": () => {
+            if (!isCurrent()) return;
+
+            this.token = "";
+
+            this.setStatus("error", this.messages.error);
+          },
+
+          "unsupported-callback": () => {
+            if (!isCurrent()) return;
+
+            this.token = "";
+
+            this.setStatus("error", this.messages.unavailable);
+          },
+        });
+
+        if (widgetId === undefined) {
+          throw new Error("Could not render Turnstile.");
+        }
+
+        this.widgetId = widgetId;
+
+        if (this.dataset.status === "loading") {
+          this.setStatus("ready", "");
+        }
+      } catch (error: unknown) {
+        if (!isCurrent()) return;
+
+        console.error("[ContactTurnstile]", error);
+
+        this.token = "";
+
+        this.setStatus("error", this.messages.unavailable);
+      } finally {
+        if (generation === this.generation) {
+          this.initializing = false;
+        }
+      }
+    }
+
+    // Return a valid widget token
+    public getToken(): string {
+      if (!this.api || this.widgetId === null) {
+        return "";
+      }
+
+      if (this.api.isExpired(this.widgetId)) {
+        return "";
+      }
+
+      return this.token;
+    }
+
+    // Reset the challenge and invalidate the current token
+    public reset(): void {
+      this.token = "";
+
+      if (!this.api || this.widgetId === null) {
+        this.setStatus("idle", "");
+
+        return;
+      }
+
+      this.setStatus("ready", "");
+
+      try {
+        this.api.reset(this.widgetId);
+      } catch {
+        this.setStatus("error", this.messages.error);
+      }
+    }
+
+    // Retry initialization or reset the widget
+    private async retry(): Promise<void> {
+      if (this.widgetId !== null) {
+        this.reset();
+
+        return;
+      }
+
+      await this.initialize();
+    }
+
+    // Remove the widget and clear its token
+    private destroyWidget(): void {
+      this.token = "";
+
+      try {
+        if (this.api && this.widgetId !== null) {
+          this.api.remove(this.widgetId);
+        }
+      } finally {
+        this.widgetId = null;
+
+        this.api = null;
+      }
+    }
+
+    // Update the verification state
+    private setStatus(status: TurnstileStatus, message: string): void {
+      this.dataset.status = status;
+
+      const statusElement = this.querySelector<HTMLElement>("[data-turnstile-status]");
+
+      const retryButton = this.querySelector<HTMLButtonElement>("[data-turnstile-retry]");
+
+      if (statusElement) {
+        statusElement.textContent = message;
+
+        statusElement.hidden = message === "";
+      }
+
+      if (retryButton) {
+        retryButton.hidden = status !== "error" && status !== "expired";
+      }
+
+      this.dispatchEvent(
+        new CustomEvent("turnstile-change", {
+          bubbles: true,
+          detail: {
+            status,
+            verified: status === "verified",
+          },
+        }),
+      );
+    }
+  }
+
+  if (!customElements.get("contact-turnstile")) {
+    customElements.define("contact-turnstile", ContactTurnstile);
+  }
+</script>
+
+<style>
+  contact-turnstile [hidden] {
+    display: none !important;
+  }
+
+  contact-turnstile[data-status="verified"] [data-turnstile-status] {
+    color: var(--color-success);
+  }
+
+  contact-turnstile[data-status="error"] [data-turnstile-status] {
+    color: var(--color-error);
+  }
+
+  contact-turnstile[data-status="expired"] [data-turnstile-status] {
+    color: var(--color-warning);
+  }
+</style>

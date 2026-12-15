@@ -29,7 +29,16 @@ export const contactFormConfig = {
 
   honeypot: "website",
 
-  timeout: 15000,
+  timeout: 30000,
+} as const;
+
+// Contact service configuration
+export const contactServiceConfig = {
+  enabled: import.meta.env.PUBLIC_CONTACT_FORM_ENABLED === "true",
+  endpoint: import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? "",
+  turnstile: {
+    siteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "",
+  },
 } as const;
 
 // PROFESSIONAL AVAILABILITY
@@ -429,6 +438,27 @@ export const contactContent = {
       privacy: "Your contact information is used to respond to your inquiry.",
 
       requiredFields: "* Required fields",
+
+      security: {
+        title: "Security verification",
+        description: "Protected against automated and fraudulent submissions.",
+        loading: "Loading security verification...",
+        verified: "Security verification completed.",
+        expired: "Security verification expired. Please try again.",
+        error: "Security verification failed.",
+        required: "Please complete the security verification.",
+        retry: "Retry verification",
+        unavailable: "Security verification is currently unavailable.",
+      },
+
+      apiErrors: {
+        badRequest: "The request could not be processed.",
+        forbidden: "Security verification failed. Please try again.",
+        validation: "Please review the form fields.",
+        rateLimit: "Too many requests. Please try again later.",
+        serverError: "Unable to send your message. Please try again later.",
+        timeout: "The request timed out. Please try again.",
+      },
     },
 
     actions: {
@@ -633,6 +663,27 @@ export const contactContent = {
       privacy: "Tus datos de contacto se utilizan para responder a tu consulta.",
 
       requiredFields: "* Campos obligatorios",
+
+      security: {
+        title: "Verificación de seguridad",
+        description: "Protegido contra envíos automatizados y fraudulentos.",
+        loading: "Cargando verificación de seguridad...",
+        verified: "Verificación de seguridad completada.",
+        expired: "La verificación ha expirado. Inténtalo nuevamente.",
+        error: "La verificación de seguridad ha fallado.",
+        required: "Completa la verificación de seguridad.",
+        retry: "Reintentar verificación",
+        unavailable: "La verificación de seguridad no está disponible.",
+      },
+
+      apiErrors: {
+        badRequest: "No se pudo procesar la solicitud.",
+        forbidden: "La verificación de seguridad ha fallado. Inténtalo nuevamente.",
+        validation: "Revisa los campos del formulario.",
+        rateLimit: "Demasiadas solicitudes. Inténtalo más tarde.",
+        serverError: "No se pudo enviar tu mensaje. Inténtalo más tarde.",
+        timeout: "La solicitud excedió el tiempo de espera. Inténtalo nuevamente.",
+      },
     },
 
     actions: {

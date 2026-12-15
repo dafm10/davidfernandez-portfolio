@@ -183,6 +183,9 @@ export interface ContactPageContent {
 
     privacy: string;
     requiredFields: string;
+
+    security: ContactSecurityContent;
+    apiErrors: ContactApiErrorContent;
   };
 
   actions: {
@@ -194,4 +197,33 @@ export interface ContactPageContent {
     viewResume: string;
     getInTouch: string;
   };
+}
+
+export type TurnstileStatus = "idle" | "loading" | "ready" | "verified" | "expired" | "error";
+
+export interface ContactFormPayload extends ContactFormValues {
+  locale: Locale;
+  website: string;
+  turnstileToken: string;
+}
+
+export interface ContactSecurityContent {
+  title: string;
+  description: string;
+  loading: string;
+  verified: string;
+  expired: string;
+  error: string;
+  required: string;
+  retry: string;
+  unavailable: string;
+}
+
+export interface ContactApiErrorContent {
+  badRequest: string;
+  forbidden: string;
+  validation: string;
+  rateLimit: string;
+  serverError: string;
+  timeout: string;
 }
