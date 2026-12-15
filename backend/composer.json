@@ -1,0 +1,56 @@
+{
+  "name": "dafm10/portfolio-contact-api",
+  "description": "Secure contact API for David Fernandez's professional portfolio.",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.3",
+    "ext-curl": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "phpmailer/phpmailer": "^7.5",
+    "vlucas/phpdotenv": "^5.8"
+  },
+  "scripts": {
+    "dev": "@php -S 127.0.0.1:8080 -t public",
+    "test": [
+      "@php tests/validator-test.php",
+      "@php tests/rate-limiter-test.php"
+    ],
+    "test:config": "@php tests/config-test.php",
+    "test:mail": "@php tests/mail-test.php",
+    "test:turnstile": "@php tests/turnstile-test.php",
+    "test:rate-limit": "@php tests/rate-limiter-test.php",
+    "lint": [
+      "@php -l bootstrap.php",
+      "@php -l config/mail.php",
+      "@php -l src/ContactValidator.php",
+      "@php -l src/JsonResponse.php",
+      "@php -l src/MailService.php",
+      "@php -l src/TurnstileVerifier.php",
+      "@php -l src/RateLimiter.php",
+      "@php -l public/api/contact.php",
+      "@php -l tests/config-test.php",
+      "@php -l tests/validator-test.php",
+      "@php -l tests/mail-test.php",
+      "@php -l tests/turnstile-test.php",
+      "@php -l tests/rate-limiter-test.php"
+    ],
+    "validate:backend": [
+      "@lint",
+      "@test",
+      "@test:config"
+    ]
+  },
+  "autoload": {
+    "psr-4": {
+      "Portfolio\\Contact\\": "src/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

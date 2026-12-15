@@ -25,3 +25,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Backend dependencies
+/backend/vendor/
+
+# Backend runtime storage
+/backend/storage/*
+!/backend/storage/.gitkeep
