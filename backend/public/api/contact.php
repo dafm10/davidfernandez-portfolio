@@ -28,6 +28,15 @@ try {
 
     $config = require $backendPath . '/config/mail.php';
 
+    // Validate the application environment    
+    $environment = $config['app']['environment'] ?? '';
+
+if (!in_array($environment, ['development', 'production'], true)) {
+    throw new RuntimeException(
+        'Invalid application environment.'
+    );
+}
+
     // Configure allowed origins
     $allowedOrigin = $config['app']['allowed_origin'];
 
@@ -269,30 +278,8 @@ try {
         );
     }
 
-    // Apply a global email delivery limit
-    $globalRateLimiter = new RateLimiter([
-        'rate_limit' => [
-            'max_attempts' => 50,
-            'window_seconds' => 86400,
-            'storage_path' => $config['rate_limit']['storage_path'],
-        ],
-    ]);
-
-    $globalRateLimit = $globalRateLimiter->attempt(
-        'contact:global:mail'
-    );
-
-    if (!$globalRateLimit['allowed']) {
-        JsonResponse::tooManyRequests(
-            $globalRateLimit['retry_after'],
-            $locale
-        );
-
-        return;
-    }
-
     // Prevent duplicate token submissions outside development
-    if (($config['app']['environment'] ?? '') !== 'development') {
+    if ($environment !== 'development') {
         $tokenRateLimiter = new RateLimiter([
             'rate_limit' => [
                 'max_attempts' => 1,
@@ -318,6 +305,28 @@ try {
 
             return;
         }
+    }
+
+    // Apply a global email delivery limit
+    $globalRateLimiter = new RateLimiter([
+        'rate_limit' => [
+            'max_attempts' => 50,
+            'window_seconds' => 86400,
+            'storage_path' => $config['rate_limit']['storage_path'],
+        ],
+    ]);
+
+    $globalRateLimit = $globalRateLimiter->attempt(
+        'contact:global:mail'
+    );
+
+    if (!$globalRateLimit['allowed']) {
+        JsonResponse::tooManyRequests(
+            $globalRateLimit['retry_after'],
+            $locale
+        );
+
+        return;
     }
 
     // Send the validated contact message

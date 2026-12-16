@@ -1,29 +1,28 @@
-# build output
-dist/
-# generated types
-.astro/
+# Build output
+/dist/
 
-# dependencies
+# Generated Astro files
+/.astro/
+
+# Frontend dependencies
 node_modules/
 
-# logs
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-
-# environment variables
-.env
-.env.*
-!.env.example
-.env.production
-
-# macOS-specific files
+# macOS files
 .DS_Store
 
-# jetbrains setting folder
+# JetBrains settings
 .idea/
 
 # Backend dependencies

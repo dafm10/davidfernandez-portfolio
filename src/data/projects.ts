@@ -1,5 +1,4 @@
 import type { Locale } from "@data/navigation";
-
 import type { Localized, Project, ProjectCategory, ProjectStatus } from "@models/project";
 
 // PROJECT CATEGORIES
@@ -941,7 +940,318 @@ export const projects: Project[] = [
     },
   },
 
-  // 04. PERSONAL PORTFOLIO
+  // 04. ESENCIA
+
+  {
+    id: "esencia",
+
+    slug: {
+      en: "esencia",
+      es: "esencia",
+    },
+
+    type: "professional",
+
+    categories: [
+      "full-stack",
+      "frontend",
+      "backend",
+      "supabase",
+    ],
+
+    status: "live",
+
+    technologies: [
+      "react",
+      "typescript",
+      "supabase",
+      "postgresql",
+      "tailwindcss",
+    ],
+
+    company: "Esencia | COGOP - PERU",
+
+    content: {
+      en: {
+        title: "Esencia",
+
+        subtitle: "Event management & attendance control platform",
+
+        description:
+          "A full-stack web platform designed to centralize event information, participant registration, attendance tracking and administrative management through an integrated dashboard.",
+
+        role: "Full Stack Developer",
+
+        caseStudy: {
+          overview:
+            "A comprehensive event management platform developed for Esencia and COGOP Peru, combining a public information website with an integrated administrative system for participant management, registration and attendance control.",
+
+          challenge:
+            "Centralize event information and administrative processes in a digital platform that simplifies participant registration, attendance tracking, user management and reporting.",
+
+          solution:
+            "Develop a full-stack application using React, TypeScript and Tailwind CSS, integrated with Supabase for backend services, PostgreSQL database management and authentication.",
+
+          contribution: [
+            "Design and develop the frontend application.",
+            "Implement the public event information website.",
+            "Develop the administrative dashboard and management interfaces.",
+            "Integrate Supabase backend services and PostgreSQL.",
+            "Implement authentication using Supabase Auth.",
+            "Develop participant registration and attendance tracking workflows.",
+            "Implement bulk registration and administrative reporting interfaces.",
+            "Deploy the application to a live production environment.",
+          ],
+
+          features: [
+            "Responsive public event information website.",
+            "Digital participant registration.",
+            "Administrative management dashboard.",
+            "Bulk participant registration.",
+            "Attendance tracking and check-in management.",
+            "User authentication and administration.",
+            "Administrative reporting interfaces.",
+            "Centralized data management with PostgreSQL.",
+          ],
+
+          architecture:
+            "A full-stack application with a React and TypeScript frontend, styled using Tailwind CSS and integrated with Supabase for backend services, authentication and PostgreSQL data management. The platform combines public-facing interfaces with administrative workflows.",
+
+          results: [
+            "Delivered a centralized platform for event information and management.",
+            "Implemented digital participant registration workflows.",
+            "Established administrative tools for attendance control and reporting.",
+            "Integrated authentication and centralized data management.",
+            "Successfully deployed the application to a live production environment.",
+          ],
+
+          learnings: [
+            "Full-stack development with React and Supabase.",
+            "Relational database management using PostgreSQL.",
+            "Authentication and user management.",
+            "Administrative dashboard development.",
+            "Business-oriented registration and attendance workflows.",
+            "Production deployment of full-stack applications.",
+          ],
+
+          futureImprovements: [
+            "Expand administrative reporting capabilities.",
+            "Improve attendance analytics and data visualization.",
+            "Extend event configuration and management capabilities.",
+            "Explore additional process automation opportunities.",
+          ],
+        },
+
+        seo: {
+          title: "Esencia | Full Stack Event Management Platform",
+
+          description:
+            "Full-stack event management platform built with React, TypeScript, Supabase and PostgreSQL, featuring participant registration, attendance tracking and an administrative dashboard.",
+        },
+      },
+
+      es: {
+        title: "Esencia",
+
+        subtitle: "Plataforma de gestión de eventos y control de asistencia",
+
+        description:
+          "Plataforma web full stack diseñada para centralizar la información del evento, el registro de participantes, el control de asistencia y la gestión administrativa mediante un panel integrado.",
+
+        role: "Desarrollador Full Stack",
+
+        caseStudy: {
+          overview:
+            "Plataforma integral de gestión de eventos desarrollada para Esencia y COGOP Perú, que combina una página web informativa con un sistema administrativo para la gestión de participantes, registros y control de asistencia.",
+
+          challenge:
+            "Centralizar la información del evento y los procesos administrativos en una plataforma digital que simplifique el registro de participantes, el control de asistencia, la gestión de usuarios y la generación de reportes.",
+
+          solution:
+            "Desarrollar una aplicación full stack utilizando React, TypeScript y Tailwind CSS, integrada con Supabase para los servicios backend, la gestión de bases de datos PostgreSQL y la autenticación.",
+
+          contribution: [
+            "Diseño y desarrollo de la aplicación frontend.",
+            "Implementación de la página web informativa del evento.",
+            "Desarrollo del panel administrativo y sus interfaces de gestión.",
+            "Integración de los servicios backend de Supabase y PostgreSQL.",
+            "Implementación de autenticación mediante Supabase Auth.",
+            "Desarrollo de los flujos de registro y control de asistencia.",
+            "Implementación del registro masivo y las interfaces de reportes administrativos.",
+            "Despliegue de la aplicación en un entorno de producción.",
+          ],
+
+          features: [
+            "Página web informativa responsive.",
+            "Registro digital de participantes.",
+            "Panel de gestión administrativa.",
+            "Registro masivo de participantes.",
+            "Control de asistencia y gestión de ingresos.",
+            "Autenticación y administración de usuarios.",
+            "Interfaces de reportes administrativos.",
+            "Gestión centralizada de datos mediante PostgreSQL.",
+          ],
+
+          architecture:
+            "Aplicación full stack con un frontend desarrollado en React y TypeScript, estilizado mediante Tailwind CSS e integrado con Supabase para los servicios backend, autenticación y gestión de datos PostgreSQL. La plataforma combina interfaces públicas con flujos administrativos.",
+
+          results: [
+            "Implementación de una plataforma centralizada de información y gestión de eventos.",
+            "Digitalización de los procesos de registro de participantes.",
+            "Desarrollo de herramientas administrativas para el control de asistencia y reportes.",
+            "Integración de autenticación y gestión centralizada de datos.",
+            "Despliegue exitoso de la aplicación en un entorno de producción.",
+          ],
+
+          learnings: [
+            "Desarrollo full stack con React y Supabase.",
+            "Gestión de bases de datos relacionales mediante PostgreSQL.",
+            "Autenticación y administración de usuarios.",
+            "Desarrollo de paneles administrativos.",
+            "Implementación de flujos de registro y asistencia orientados a operaciones.",
+            "Despliegue de aplicaciones full stack en producción.",
+          ],
+
+          futureImprovements: [
+            "Ampliar las funcionalidades de reportes administrativos.",
+            "Mejorar la analítica de asistencia y visualización de datos.",
+            "Extender las capacidades de configuración y gestión de eventos.",
+            "Explorar nuevas oportunidades de automatización de procesos.",
+          ],
+        },
+
+        seo: {
+          title: "Esencia | Plataforma de Gestión de Eventos Full Stack",
+
+          description:
+            "Plataforma full stack desarrollada con React, TypeScript, Supabase y PostgreSQL para el registro de participantes, control de asistencia y gestión administrativa de eventos.",
+        },
+      },
+    },
+
+    images: {
+      cover: {
+        src: "esencia/cover.webp",
+
+        alt: {
+          en: "Esencia event management platform",
+          es: "Plataforma de gestión de eventos Esencia",
+        },
+      },
+
+      gallery: [
+        {
+          src: "esencia/homepage.jpg",
+
+          alt: {
+            en: "Esencia public event information website",
+            es: "Página web informativa del evento Esencia",
+          },
+
+          caption: {
+            en: "Public website providing event information and participant registration access.",
+            es: "Página web pública con información del evento y acceso al registro de participantes.",
+          },
+        },
+
+        {
+          src: "esencia/mobile.webp",
+
+          alt: {
+            en: "Esencia responsive mobile experience",
+            es: "Experiencia móvil responsive de Esencia",
+          },
+
+          caption: {
+            en: "Responsive interface designed for mobile devices.",
+            es: "Interfaz responsive diseñada para dispositivos móviles.",
+          },
+        },
+
+        {
+          src: "esencia/dashboard.webp",
+
+          alt: {
+            en: "Esencia administrative dashboard",
+            es: "Panel administrativo de Esencia",
+          },
+
+          caption: {
+            en: "Centralized administrative dashboard for event operations and participant management.",
+            es: "Panel administrativo centralizado para las operaciones del evento y la gestión de participantes.",
+          },
+        },
+
+        {
+          src: "esencia/mass_registration.webp",
+
+          alt: {
+            en: "Esencia bulk participant registration interface",
+            es: "Interfaz de registro masivo de participantes de Esencia",
+          },
+
+          caption: {
+            en: "Bulk registration interface designed to simplify participant management.",
+            es: "Interfaz de registro masivo diseñada para simplificar la gestión de participantes.",
+          },
+        },
+
+        {
+          src: "esencia/control-chekin.webp",
+
+          alt: {
+            en: "Esencia attendance tracking and check-in interface",
+            es: "Interfaz de control de asistencia e ingreso de Esencia",
+          },
+
+          caption: {
+            en: "Attendance control interface for managing participant check-in.",
+            es: "Interfaz de control de asistencia para gestionar el ingreso de participantes.",
+          },
+        },
+
+        {
+          src: "esencia/users.webp",
+
+          alt: {
+            en: "Esencia user management interface",
+            es: "Interfaz de gestión de usuarios de Esencia",
+          },
+
+          caption: {
+            en: "Administrative interface for managing application users.",
+            es: "Interfaz administrativa para gestionar los usuarios de la aplicación.",
+          },
+        },
+
+        {
+          src: "esencia/reports.webp",
+
+          alt: {
+            en: "Esencia administrative reporting interface",
+            es: "Interfaz de reportes administrativos de Esencia",
+          },
+
+          caption: {
+            en: "Reporting tools for monitoring event-related information.",
+            es: "Herramientas de reportes para supervisar la información relacionada con el evento.",
+          },
+        },
+      ],
+    },
+
+    links: {
+      website: "https://esencia.cogopperu.com/",
+    },
+
+    visibility: {
+      published: true,
+      featured: true,
+      order: 4,
+    },
+  },
+
+  // 05. PERSONAL PORTFOLIO
 
   {
     id: "personal-portfolio",
@@ -955,7 +1265,7 @@ export const projects: Project[] = [
 
     categories: ["frontend", "personal"],
 
-    status: "development",
+    status: "live",
 
     technologies: ["astro", "typescript", "tailwindcss", "react"],
 
@@ -1102,12 +1412,12 @@ export const projects: Project[] = [
 
     visibility: {
       published: true,
-      featured: true,
+      featured: false,
       order: 4,
     },
   },
 
-  // 05. FRONTEND QUIZ APP
+  // 06. FRONTEND QUIZ APP
 
   {
     id: "frontend-quiz",
@@ -1258,7 +1568,7 @@ export const projects: Project[] = [
     },
   },
 
-  // 06. DELTRON API INTEGRATION
+  // 07. DELTRON API INTEGRATION
 
   {
     id: "deltron-integration",
