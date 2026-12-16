@@ -152,9 +152,9 @@ const hasPreferences = hasWorkModes || hasEmploymentTypes || showTimezone || sho
 
       <!-- Professional preferences -->
       {hasPreferences && (
-        <dl
+        <div
           class:list={[
-            "m-0 min-w-0 space-y-5",
+            "min-w-0 space-y-5",
             {
               "border-t border-border pt-5": showHeading || showDescription || showStatus,
             },
@@ -163,11 +163,11 @@ const hasPreferences = hasWorkModes || hasEmploymentTypes || showTimezone || sho
           {/* Preferred work modes */}
           {hasWorkModes && (
             <div class="flex min-w-0 items-start gap-3">
-              <div class="preference-icon">
+              <div class="preference-icon" aria-hidden="true">
                 <Laptop size={19} stroke-width={1.75} aria-hidden="true" />
               </div>
 
-              <div class="min-w-0 flex-1 space-y-2">
+              <dl class="m-0 min-w-0 flex-1 space-y-2">
                 <dt class="preference-label">{t.labels.workMode}</dt>
 
                 <dd class="m-0 flex flex-wrap gap-2">
@@ -177,18 +177,18 @@ const hasPreferences = hasWorkModes || hasEmploymentTypes || showTimezone || sho
                     </Badge>
                   ))}
                 </dd>
-              </div>
+              </dl>
             </div>
           )}
 
           {/* Employment types */}
           {hasEmploymentTypes && (
             <div class="flex min-w-0 items-start gap-3">
-              <div class="preference-icon">
+              <div class="preference-icon" aria-hidden="true">
                 <BriefcaseBusiness size={19} stroke-width={1.75} aria-hidden="true" />
               </div>
 
-              <div class="min-w-0 flex-1 space-y-2">
+              <dl class="m-0 min-w-0 flex-1 space-y-2">
                 <dt class="preference-label">{t.labels.employmentType}</dt>
 
                 <dd class="m-0 flex flex-wrap gap-2">
@@ -198,35 +198,35 @@ const hasPreferences = hasWorkModes || hasEmploymentTypes || showTimezone || sho
                     </Badge>
                   ))}
                 </dd>
-              </div>
+              </dl>
             </div>
           )}
 
           {/* Timezone information */}
           {showTimezone && (
             <div class="flex min-w-0 items-start gap-3">
-              <div class="preference-icon">
+              <div class="preference-icon" aria-hidden="true">
                 <Clock size={19} stroke-width={1.75} aria-hidden="true" />
               </div>
 
-              <div class="min-w-0 flex-1 space-y-1">
+              <dl class="m-0 min-w-0 flex-1 space-y-1">
                 <dt class="preference-label">{t.labels.timezone}</dt>
 
                 <dd class="m-0 text-sm font-medium text-text-primary">{availability.timezone}</dd>
 
                 <dd class="m-0 text-xs text-text-muted">{availability.utcOffset}</dd>
-              </div>
+              </dl>
             </div>
           )}
 
           {/* Relocation preference */}
           {showRelocation && (
             <div class="flex min-w-0 items-start gap-3">
-              <div class="preference-icon">
+              <div class="preference-icon" aria-hidden="true">
                 <MapPin size={19} stroke-width={1.75} aria-hidden="true" />
               </div>
 
-              <div class="min-w-0 flex-1 space-y-1">
+              <dl class="m-0 min-w-0 flex-1 space-y-1">
                 <dt class="preference-label">{t.labels.relocation}</dt>
 
                 <dd class="m-0 text-sm leading-relaxed text-text-secondary">
@@ -234,10 +234,10 @@ const hasPreferences = hasWorkModes || hasEmploymentTypes || showTimezone || sho
                     ? t.relocation.available
                     : t.relocation.unavailable}
                 </dd>
-              </div>
+              </dl>
             </div>
           )}
-        </dl>
+        </div>
       )}
     </div>
   </Card>

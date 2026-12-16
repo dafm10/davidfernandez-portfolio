@@ -1764,15 +1764,16 @@ const professionalAvailability = getContactAvailability();
       </div>
     </Section>
 
-    <Section container={false} spacing="none">
-      <SectionHeading
-        title="Contact Page"
-        description="Complete contact page with professional information and contact form."
-      />
+    {/* Contact page development preview */}
+    {import.meta.env.DEV && (
+      <Section container={false} spacing="none">
+        <SectionHeading
+          title="Contact Page"
+          description="Complete contact page with professional information and contact form."
+        />
 
-      {import.meta.env.DEV && (
         <ContactPage locale="en" id="ds-contact-page" container={false} spacing="none" />
-      )}
-    </Section>
+      </Section>
+    )}
   </div>
 </BaseLayout>
