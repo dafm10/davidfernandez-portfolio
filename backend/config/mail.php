@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // Application configuration
     'app' => [
-        'environment' => $_ENV['APP_ENV'] ?? 'development',
+        'environment' => $_ENV['APP_ENV'] ?? 'production',
         'allowed_origin' => $_ENV['APP_ALLOWED_ORIGIN'] ?? '',
         'max_request_size' => 16384,
     ],

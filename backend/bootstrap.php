@@ -11,7 +11,18 @@ $dotenv = Dotenv::createImmutable(__DIR__);
 
 $dotenv->safeLoad();
 
-// Validate required variables
+// Validate required application variables
+$dotenv->required([
+    'APP_ENV',
+    'APP_ALLOWED_ORIGIN',
+])->notEmpty();
+
+$dotenv->required('APP_ENV')->allowedValues([
+    'development',
+    'production',
+]);
+
+// Validate required SMTP variables
 $dotenv->required([
     'SMTP_HOST',
     'SMTP_PORT',
@@ -28,3 +39,16 @@ $dotenv->required('SMTP_ENCRYPTION')->allowedValues([
     'ssl',
     'tls',
 ]);
+
+// Validate required Turnstile variables
+$dotenv->required([
+    'TURNSTILE_SECRET_KEY',
+    'TURNSTILE_EXPECTED_ACTION',
+])->notEmpty();
+
+// Require strict hostname validation in production
+if ($_ENV['APP_ENV'] === 'production') {
+    $dotenv->required(
+        'TURNSTILE_EXPECTED_HOSTNAME'
+    )->notEmpty();
+}
