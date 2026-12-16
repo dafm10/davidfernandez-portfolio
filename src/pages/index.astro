@@ -1,4 +1,6 @@
 ---
+import { getPageSeo } from "@data/seo";
+
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Hero from "@components/sections/hero/Hero.astro";
 import About from "@components/sections/about/About.astro";
@@ -11,6 +13,7 @@ import Contact from "@components/sections/contact/Contact.astro";
 
 <BaseLayout
   lang="en"
+  seo={getPageSeo("home", "en")}
   description="David Fernández — Full Stack Developer, eCommerce Specialist and IT Solutions Consultant based in Peru. Available for remote opportunities."
 >
   <Hero locale="en" />

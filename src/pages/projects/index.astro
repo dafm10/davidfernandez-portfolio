@@ -1,6 +1,7 @@
 ---
-import BaseLayout from "@layouts/BaseLayout.astro";
+import { getPageSeo } from "@data/seo";
 
+import BaseLayout from "@layouts/BaseLayout.astro";
 import ProjectsPage from "@components/pages/ProjectsPage.astro";
 
 import { projectsContent } from "@data/projects";
@@ -10,6 +11,11 @@ const locale = "en";
 const content = projectsContent[locale];
 ---
 
-<BaseLayout lang={locale} title={content.page.title} description={content.page.description}>
+<BaseLayout
+  lang={locale}
+  title={content.page.title}
+  seo={getPageSeo("projects", "en")}
+  description={content.page.description}
+>
   <ProjectsPage locale={locale} />
 </BaseLayout>

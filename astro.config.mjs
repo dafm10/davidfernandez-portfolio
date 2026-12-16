@@ -24,7 +24,31 @@ export default defineConfig({
     },
   },
 
-  integrations: [react(), mdx(), sitemap(), icon()],
+  integrations: [
+    react(),
+    mdx(),
+    icon(),
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname.replace(/\/+$/, "") || "/";
+
+        const excludedPaths = ["/design-system", "/404", "/404.html"];
+
+        return !excludedPaths.includes(pathname);
+      },
+
+      serialize: (item) => {
+        const url = new URL(item.url);
+
+        url.pathname = `${url.pathname.replace(/\/+$/, "")}/`;
+
+        return {
+          ...item,
+          url: url.href,
+        };
+      },
+    }),
+  ],
 
   i18n: {
     defaultLocale: "en",

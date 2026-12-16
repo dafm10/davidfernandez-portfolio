@@ -1,0 +1,80 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Button from "@components/ui/Button.astro";
+
+import { ArrowLeft, ArrowUpRight } from "@lucide/astro";
+
+import type { SeoMetadata } from "../types/seo";
+
+const lang = "en";
+
+const seo: SeoMetadata = {
+  title: "404 - Page Not Found | David Fernández",
+  description:
+    "The page you are looking for could not be found. " +
+    "Return to David Fernández's portfolio or get in touch.",
+  noIndex: true,
+  noFollow: false,
+};
+---
+
+<BaseLayout lang={lang} seo={seo} showChrome={false}>
+  <section class="site-container flex min-h-dvh flex-col" aria-labelledby="error-title">
+    <!-- Brand -->
+    <header class="flex items-center justify-between py-8">
+      <a
+        href="/"
+        aria-label="David Fernández - Home"
+        class="text-2xl font-bold tracking-tight text-text-primary"
+      >
+        DF<span class="text-primary">.</span>
+      </a>
+
+      <span class="text-sm text-text-muted">davidfernandez.si</span>
+    </header>
+
+    <!-- Error content -->
+    <div class="flex flex-1 flex-col items-center justify-center py-16 text-center">
+      <div class="mx-auto max-w-2xl space-y-8">
+        <p
+          class="text-gradient text-[clamp(7rem,20vw,14rem)] font-extrabold leading-none tracking-tighter"
+          aria-hidden="true"
+        >
+          404
+        </p>
+
+        <div class="space-y-4">
+          <h1 id="error-title" class="text-section-title">
+            Page not found.
+          </h1>
+
+          <p class="text-lead mx-auto max-w-lg">
+            The page you're looking for doesn't exist or may have been moved.
+          </p>
+        </div>
+
+        <!-- Navigation actions -->
+        <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <Button href="/" variant="primary" size="lg">
+            <ArrowLeft size={18} aria-hidden="true" />
+            Back to home
+          </Button>
+
+          <Button href="/contact/" variant="outline" size="lg">
+            Contact me
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Button>
+        </div>
+
+        <a href="/es/" lang="es" class="text-sm text-primary-light hover:underline">
+          Ir al inicio en español
+        </a>
+      </div>
+    </div>
+
+    <!-- Minimal footer -->
+    <footer class="border-t border-border py-6 text-center text-sm text-text-muted">
+      David Fernández — Full Stack Developer
+    </footer>
+  </section>
+</BaseLayout>
