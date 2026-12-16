@@ -76,9 +76,15 @@ const valueClasses = {
     )}
 
     {/* Professional metrics grid */}
-    <dl class:list={["m-0 grid min-w-0", "items-stretch gap-4 lg:gap-5", columnClasses[columns]]}>
+    <ul
+      class:list={[
+        "m-0 grid min-w-0 list-none p-0",
+        "items-stretch gap-4 lg:gap-5",
+        columnClasses[columns],
+      ]}
+    >
       {metrics.map((metric) => (
-        <div class="min-w-0">
+        <li class="min-w-0">
           <Card
             variant="outline"
             padding={variant === "default" ? "lg" : "md"}
@@ -88,8 +94,9 @@ const valueClasses = {
               {/* Optional metric icon */}
               {showIcons && (
                 <div
+                  aria-hidden="true"
                   class:list={[
-                    "metric-icon order-1",
+                    "metric-icon",
                     "flex shrink-0",
                     "items-center justify-center",
                     "rounded-button",
@@ -108,44 +115,45 @@ const valueClasses = {
                 </div>
               )}
 
-              {/* Metric label */}
-              <dt
-                class:list={[
-                  "order-3",
-                  "font-medium leading-snug",
-                  "text-text-primary",
+              {/* Metric definition */}
+              <dl class:list={["m-0 flex min-w-0 flex-col", variantClasses[variant]]}>
+                <dt
+                  class:list={[
+                    "order-2",
+                    "font-medium leading-snug",
+                    "text-text-primary",
 
-                  variant === "default" ? "text-sm" : "text-xs",
-                ]}
-              >
-                {metric.label[locale]}
-              </dt>
+                    variant === "default" ? "text-sm" : "text-xs",
+                  ]}
+                >
+                  {metric.label[locale]}
+                </dt>
 
-              {/* Metric value */}
-              <dd
-                class:list={[
-                  "metric-value order-2",
-                  "m-0",
-                  "font-semibold tracking-tight",
-                  "tabular-nums",
-                  "text-text-primary",
-                  valueClasses[variant],
-                ]}
-              >
-                {metric.value}
-              </dd>
-
-              {/* Optional metric description */}
-              {showDescription && metric.description && (
-                <dd class:list={["order-4 m-0", "text-xs leading-relaxed", "text-text-muted"]}>
-                  {metric.description[locale]}
+                <dd
+                  class:list={[
+                    "metric-value order-1",
+                    "m-0",
+                    "font-semibold tracking-tight",
+                    "tabular-nums",
+                    "text-text-primary",
+                    valueClasses[variant],
+                  ]}
+                >
+                  {metric.value}
                 </dd>
-              )}
+
+                {/* Optional metric description */}
+                {showDescription && metric.description && (
+                  <dd class:list={["order-3 m-0", "text-xs leading-relaxed", "text-text-muted"]}>
+                    {metric.description[locale]}
+                  </dd>
+                )}
+              </dl>
             </div>
           </Card>
-        </div>
+        </li>
       ))}
-    </dl>
+    </ul>
   </section>
 )}
 
