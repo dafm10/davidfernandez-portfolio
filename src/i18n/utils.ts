@@ -57,37 +57,33 @@ function getLocalizedProjectPath(
   return getProjectPath(project, targetLocale);
 }
 
-// Resolve the equivalent URL in another language.
-export function getLocalizedPath(pathname: string, targetLocale: Locale): string {
+// Resolve a localized route without falling back to the home page
+export function getLocalizedRoutePath(pathname: string, targetLocale: Locale): string | undefined {
   const currentLocale = getLocaleFromPath(pathname);
 
   const currentPath = normalizePath(pathname);
 
-  // Preserve the current route when the locale matches.
-  if (currentLocale === targetLocale) {
-    return `/${pathname.replace(/^\/+/, "")}`;
-  }
-
-  // Resolve static routes first.
   const matchingRoute = localizedRoutes.find(
     (item) => normalizePath(item.href[currentLocale]) === currentPath,
   );
 
   if (matchingRoute) {
-    const targetPath = matchingRoute.href[targetLocale];
-
-    return `/${targetPath.replace(/^\/+/, "")}`;
+    return `/${matchingRoute.href[targetLocale].replace(/^\/+/, "")}`;
   }
 
-  // Resolve dynamic project routes.
-  const localizedProjectPath = getLocalizedProjectPath(pathname, currentLocale, targetLocale);
+  return getLocalizedProjectPath(pathname, currentLocale, targetLocale);
+}
 
-  if (localizedProjectPath) {
-    return localizedProjectPath;
+// Resolve the equivalent URL in another language.
+// Resolve the equivalent URL in another language
+export function getLocalizedPath(pathname: string, targetLocale: Locale): string {
+  const currentLocale = getLocaleFromPath(pathname);
+
+  if (currentLocale === targetLocale) {
+    return `/${pathname.replace(/^\/+/, "")}`;
   }
 
-  // Fall back to the localized home page.
-  return targetLocale === "es" ? "/es/" : "/";
+  return getLocalizedRoutePath(pathname, targetLocale) ?? (targetLocale === "es" ? "/es/" : "/");
 }
 
 // Determine whether a navigation item is active.

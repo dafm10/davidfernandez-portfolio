@@ -1,0 +1,117 @@
+---
+import type { SeoLocale, SeoMetadata } from "../../types/seo";
+
+import { getSeoDefaults } from "@data/seo";
+import { getCanonicalUrl, getSeoAlternates } from "../../utils/seo";
+import { getStructuredData } from "../../utils/structuredData";
+
+interface Props extends Partial<SeoMetadata> {
+  locale?: SeoLocale;
+}
+
+const {
+  locale = "en",
+  title,
+  description,
+  image,
+  imageAlt,
+  ogType,
+  schemaType = "WebPage",
+  noIndex = false,
+  noFollow = false,
+} = Astro.props;
+
+const defaults = getSeoDefaults(locale);
+const resolvedTitle = title?.trim() || defaults.title;
+const resolvedDescription = description?.trim() || defaults.description;
+const resolvedOgType = ogType ?? defaults.ogType;
+const robots = [noIndex ? "noindex" : "index", noFollow ? "nofollow" : "follow"].join(", ");
+
+// Resolve the canonical URL
+const canonicalUrl =
+  !noIndex && Astro.site ? getCanonicalUrl(Astro.url.pathname, Astro.site) : undefined;
+
+// Resolve alternate URLs
+const alternates =
+  canonicalUrl && Astro.site ? getSeoAlternates(Astro.url.pathname, Astro.site) : [];
+
+// Resolve the alternate Open Graph locale
+const alternateLocale = locale === "en" ? "es" : "en";
+
+const alternateOgLocale =
+  alternates.length > 0 ? getSeoDefaults(alternateLocale).ogLocale : undefined;
+
+// Resolve the social image and its alternative text
+const resolvedImage = image?.trim() || defaults.image;
+const resolvedImageAlt = image?.trim() ? imageAlt?.trim() : defaults.imageAlt;
+const imageUrl = resolvedImage && Astro.site ? new URL(resolvedImage, Astro.site).href : undefined;
+
+// Resolve the social card format
+const twitterCard = imageUrl ? defaults.twitterCard : "summary";
+
+// Resolve structured data for indexable pages
+const structuredData =
+  canonicalUrl && Astro.site
+    ? getStructuredData({
+        site: Astro.site,
+        canonicalUrl,
+        locale,
+        title: resolvedTitle,
+        description: resolvedDescription,
+        schemaType,
+      })
+    : undefined;
+---
+
+<title>{resolvedTitle}</title>
+
+<meta name="description" content={resolvedDescription} />
+<meta name="author" content={defaults.author} />
+<meta name="robots" content={robots} />
+
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+{alternates.map(({ hreflang, href }) => (
+  <link rel="alternate" hreflang={hreflang} href={href} />
+))}
+
+{canonicalUrl && (
+  <>
+    <meta property="og:title" content={resolvedTitle} />
+    <meta property="og:description" content={resolvedDescription} />
+    <meta property="og:type" content={resolvedOgType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={defaults.siteName} />
+    <meta property="og:locale" content={defaults.ogLocale} />
+
+    {alternateOgLocale && <meta property="og:locale:alternate" content={alternateOgLocale} />}
+
+    {imageUrl && (
+      <>
+        <meta property="og:image" content={imageUrl} />
+
+        {resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
+      </>
+    )}
+
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:title" content={resolvedTitle} />
+    <meta name="twitter:description" content={resolvedDescription} />
+
+    {imageUrl && (
+      <>
+        <meta name="twitter:image" content={imageUrl} />
+
+        {resolvedImageAlt && <meta name="twitter:image:alt" content={resolvedImageAlt} />}
+      </>
+    )}
+  </>
+)}
+
+{structuredData && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+  />
+)}

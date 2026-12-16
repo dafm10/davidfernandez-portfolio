@@ -47,7 +47,7 @@ export const navigation: NavigationItem[] = [
       es: "Experiencia",
     },
     href: {
-      en: "experience/",
+      en: "/experience/",
       es: "/es/experiencia",
     },
   },
@@ -78,7 +78,7 @@ export const contactNavigation: NavigationItem = {
 
 export const languages = {
   en: {
-    label: "Englis",
+    label: "English",
     shortLabel: "EN",
   },
   es: {

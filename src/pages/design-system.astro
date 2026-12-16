@@ -111,10 +111,14 @@ const professionalAvailability = getContactAvailability();
 ---
 
 <BaseLayout
-  title="Design System"
-  description="Portfolio design system"
+  lang="en"
+  seo={{
+    title: "Design System | David Fernández",
+    description: "Visual foundations and reusable components for davidfernandez.si.",
+    noIndex: true,
+    noFollow: true,
+  }}
   showChrome={false}
-  noindex={true}
 >
   <div class="site-container section-spacing space-y-20">
     <!-- Header -->
@@ -342,10 +346,10 @@ const professionalAvailability = getContactAvailability();
 
     <Section
       id="layout-components"
-      spacing="compact"
-      background="surface"
       container={false}
-      class="rounded-card border border-border"
+      spacing="none"
+      background="surface"
+      class="rounded-card border border-border p-6"
     >
       <Container>
         <SectionHeading
@@ -1693,7 +1697,7 @@ const professionalAvailability = getContactAvailability();
           <ContactForm
             id="contact-form-preview-en"
             locale="en"
-            enabled={true}
+            enabled={import.meta.env.DEV}
             endpoint="/api/contact.php"
             siteKey="1x00000000000000000000AA"
           />
@@ -1705,7 +1709,7 @@ const professionalAvailability = getContactAvailability();
           <ContactForm
             id="contact-form-preview-es"
             locale="es"
-            enabled={true}
+            enabled={import.meta.env.DEV}
             endpoint="/api/contact.php"
             siteKey="1x00000000000000000000AA"
           />
@@ -1766,7 +1770,9 @@ const professionalAvailability = getContactAvailability();
         description="Complete contact page with professional information and contact form."
       />
 
-      <ContactPage locale="en" id="ds-contact-page" container={false} spacing="none" />
+      {import.meta.env.DEV && (
+        <ContactPage locale="en" id="ds-contact-page" container={false} spacing="none" />
+      )}
     </Section>
   </div>
 </BaseLayout>
