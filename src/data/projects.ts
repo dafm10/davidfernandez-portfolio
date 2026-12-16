@@ -952,22 +952,11 @@ export const projects: Project[] = [
 
     type: "professional",
 
-    categories: [
-      "full-stack",
-      "frontend",
-      "backend",
-      "supabase",
-    ],
+    categories: ["full-stack", "frontend", "backend", "supabase"],
 
     status: "live",
 
-    technologies: [
-      "react",
-      "typescript",
-      "supabase",
-      "postgresql",
-      "tailwindcss",
-    ],
+    technologies: ["react", "typescript", "supabase", "postgresql", "tailwindcss"],
 
     company: "Esencia | COGOP - PERU",
 
