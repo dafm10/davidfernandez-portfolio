@@ -1,5 +1,5 @@
 export default {
-  smie: true,
+  semi: true,
   singleQuote: false,
   tabWidth: 2,
   trailingComma: "all",
