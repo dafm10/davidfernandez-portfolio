@@ -6,6 +6,7 @@ export interface NavigationItem {
   href: Record<Locale, string>;
 }
 
+// Keep trailing slashes consistent with canonical URLs and sitemap entries.
 export const navigation: NavigationItem[] = [
   {
     id: "home",
@@ -26,7 +27,7 @@ export const navigation: NavigationItem[] = [
     },
     href: {
       en: "/about/",
-      es: "/es/sobre-mi",
+      es: "/es/sobre-mi/",
     },
   },
   {
@@ -36,8 +37,8 @@ export const navigation: NavigationItem[] = [
       es: "Proyectos",
     },
     href: {
-      en: "/projects",
-      es: "/es/proyectos",
+      en: "/projects/",
+      es: "/es/proyectos/",
     },
   },
   {
@@ -48,7 +49,7 @@ export const navigation: NavigationItem[] = [
     },
     href: {
       en: "/experience/",
-      es: "/es/experiencia",
+      es: "/es/experiencia/",
     },
   },
   {
